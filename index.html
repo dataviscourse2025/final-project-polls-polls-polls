@@ -17,45 +17,68 @@
         
         <main>
             <section id="content">
-                <div id="controls">
-                    <div class="control-group">
-                        <label for="view-select">View:</label>
-                        <select id="view-select">
-                            <option value="county" selected>County View</option>
-                            <option value="state">State View</option>
-                        </select>
-                    </div>
-                    <div class="control-group">
-                        <label for="viz-type-select">Visualization:</label>
-                        <select id="viz-type-select">
-                            <option value="choropleth" selected>Color Map</option>
-                            <option value="circles">Circle Map</option>
-                            <option value="shift">Shift Arrows</option>
-                        </select>
-                    </div>
-                    <div class="control-group">
-                        <label for="year-slider">Year: <span id="year-display">2024</span></label>
-                        <div class="slider-container">
-                            <input type="range" id="year-slider" min="2000" max="2024" step="4" value="2024">
-                            <div class="slider-ticks">
-                                <span class="tick" data-year="2000">2000</span>
-                                <span class="tick" data-year="2004">2004</span>
-                                <span class="tick" data-year="2008">2008</span>
-                                <span class="tick" data-year="2012">2012</span>
-                                <span class="tick" data-year="2016">2016</span>
-                                <span class="tick" data-year="2020">2020</span>
-                                <span class="tick" data-year="2024">2024</span>
+                <div id="main-content">
+                    <div id="controls">
+                        <div class="control-group">
+                            <label for="view-select">View:</label>
+                            <select id="view-select">
+                                <option value="county" selected>County View</option>
+                                <option value="state">State View</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="viz-type-select">Visualization:</label>
+                            <select id="viz-type-select">
+                                <option value="choropleth" selected>Color Map</option>
+                                <option value="circles">Circle Map</option>
+                                <option value="shift">Shift Arrows</option>
+                                <option value="electoral">Electoral Votes</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="year-slider">Year: <span id="year-display">2024</span></label>
+                            <div class="slider-container">
+                                <input type="range" id="year-slider" min="2000" max="2024" step="4" value="2024">
+                                <div class="slider-ticks">
+                                    <span class="tick" data-year="2000">2000</span>
+                                    <span class="tick" data-year="2004">2004</span>
+                                    <span class="tick" data-year="2008">2008</span>
+                                    <span class="tick" data-year="2012">2012</span>
+                                    <span class="tick" data-year="2016">2016</span>
+                                    <span class="tick" data-year="2020">2020</span>
+                                    <span class="tick" data-year="2024">2024</span>
+                                </div>
                             </div>
                         </div>
                     </div>
+                    <div id="map-container">
+                        <svg id="us-map"></svg>
+                    </div>
+                    <div id="time-series-container">
+                        <h2>National Popular Vote Over Time</h2>
+                        <svg id="time-series-chart"></svg>
+                    </div>
+                    <div id="scatterplot-container">
+                        <h2>Urban vs Rural Voting Patterns</h2>
+                        <p class="chart-description">Counties sized by population, colored by winner</p>
+                        <svg id="scatterplot-chart"></svg>
+                    </div>
+                    <div id="volatility-container">
+                        <h2>State Volatility: Which States Swing Most?</h2>
+                        <p class="chart-description">Average shift in vote share between elections (2000-2024)</p>
+                        <svg id="volatility-chart"></svg>
+                    </div>
+                    <div id="swing-states-container">
+                        <h2>Swing State Trends Over Time</h2>
+                        <p class="chart-description">Democratic margin in key battleground states</p>
+                        <svg id="swing-states-chart"></svg>
+                    </div>
                 </div>
-                <div id="map-container">
-                    <svg id="us-map"></svg>
-                </div>
-                <div id="info-panel">
-                    <p>Hover over a region to see its information</p>
+                <aside id="info-panel">
+                    <h3>Region Information</h3>
+                    <p class="info-instruction">Hover over a region to see its information</p>
                     <div id="county-info"></div>
-                </div>
+                </aside>
             </section>
         </main>
         

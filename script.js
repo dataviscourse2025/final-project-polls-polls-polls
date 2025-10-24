@@ -8,8 +8,38 @@ let previousElectionData = {}; // Previous year's county data
 let previousStateData = {}; // Previous year's state data
 let currentView = 'county';
 let currentYear = 2024;
-let currentVizType = 'choropleth'; // 'choropleth', 'circles', or 'shift'
+let currentVizType = 'choropleth'; // 'choropleth', 'circles', 'shift', or 'electoral'
 let usTopoJSON = null;
+let nationalData = {}; // Store national vote totals by year
+
+// Electoral votes by state (as of 2020-2030 based on 2020 census)
+const electoralVotes = {
+    'CA': 54, 'TX': 40, 'FL': 30, 'NY': 28, 'PA': 19, 'IL': 19, 'OH': 17, 'GA': 16,
+    'NC': 16, 'MI': 15, 'NJ': 14, 'VA': 13, 'WA': 12, 'AZ': 11, 'TN': 11, 'MA': 11,
+    'IN': 11, 'MD': 10, 'MO': 10, 'WI': 10, 'CO': 10, 'MN': 10, 'SC': 9, 'AL': 9,
+    'LA': 8, 'KY': 8, 'OR': 8, 'OK': 7, 'CT': 7, 'UT': 6, 'IA': 6, 'NV': 6, 'AR': 6,
+    'MS': 6, 'KS': 6, 'NM': 5, 'NE': 5, 'ID': 4, 'WV': 4, 'HI': 4, 'NH': 4, 'ME': 4,
+    'RI': 4, 'MT': 4, 'DE': 3, 'SD': 3, 'ND': 3, 'AK': 3, 'DC': 3, 'VT': 3, 'WY': 3
+};
+
+// Approximate grid positions for electoral vote circles (x, y grid coordinates)
+const stateGridPositions = {
+    'WA': {x: 1, y: 1}, 'OR': {x: 1, y: 2}, 'CA': {x: 1, y: 3}, 
+    'MT': {x: 2, y: 1}, 'ID': {x: 2, y: 2}, 'NV': {x: 2, y: 3}, 'AZ': {x: 2, y: 4},
+    'WY': {x: 3, y: 1}, 'UT': {x: 3, y: 2}, 'CO': {x: 3, y: 3}, 'NM': {x: 3, y: 4},
+    'ND': {x: 4, y: 1}, 'SD': {x: 4, y: 2}, 'NE': {x: 4, y: 3}, 'KS': {x: 4, y: 4}, 'OK': {x: 4, y: 5}, 'TX': {x: 4, y: 6},
+    'MN': {x: 5, y: 2}, 'IA': {x: 5, y: 3}, 'MO': {x: 5, y: 4}, 'AR': {x: 5, y: 5}, 'LA': {x: 5, y: 6},
+    'WI': {x: 6, y: 2}, 'IL': {x: 6, y: 3}, 'TN': {x: 6, y: 4}, 'MS': {x: 6, y: 5}, 
+    'MI': {x: 7, y: 1}, 'IN': {x: 7, y: 3}, 'KY': {x: 7, y: 4}, 'AL': {x: 7, y: 5},
+    'OH': {x: 8, y: 2}, 'WV': {x: 8, y: 3}, 'GA': {x: 8, y: 5},
+    'PA': {x: 9, y: 2}, 'VA': {x: 9, y: 4}, 'SC': {x: 9, y: 5},
+    'NY': {x: 10, y: 1}, 'NJ': {x: 10, y: 3}, 'NC': {x: 10, y: 5},
+    'VT': {x: 11, y: 0}, 'MA': {x: 11, y: 1}, 'MD': {x: 10, y: 4}, 'DC': {x: 10, y: 4},
+    'CT': {x: 11, y: 2}, 'RI': {x: 11.5, y: 1.5}, 'DE': {x: 10.5, y: 3.5}, 
+    'FL': {x: 10, y: 6},
+    'ME': {x: 12, y: 0}, 'NH': {x: 11.5, y: 0.5},
+    'AK': {x: 0, y: 6}, 'HI': {x: 0, y: 5}
+};
 
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Page loaded successfully!');
@@ -24,6 +54,10 @@ async function init() {
     // Load election data first, then create the map
     await loadElectionData();
     await createUSMap();
+    createTimeSeriesChart();
+    createScatterplot();
+    createVolatilityChart();
+    createSwingStatesChart();
     
     // Set up dropdown listener
     document.getElementById('view-select').addEventListener('change', (e) => {
@@ -46,6 +80,8 @@ async function init() {
         yearDisplay.textContent = currentYear;
         processYearData(currentYear);
         updateMapView();
+        updateYearMarker();
+        updateScatterplot();
     });
     
     // Make tick marks clickable
@@ -57,6 +93,8 @@ async function init() {
             yearDisplay.textContent = currentYear;
             processYearData(currentYear);
             updateMapView();
+            updateYearMarker();
+            updateScatterplot();
         });
     });
 }
@@ -77,6 +115,9 @@ async function loadElectionData() {
         });
         
         console.log('Data loaded for years:', Object.keys(allElectionData).sort());
+        
+        // Calculate national totals for time series
+        calculateNationalTotals();
         
         // Process initial year (2024)
         processYearData(currentYear);
@@ -399,6 +440,9 @@ function updateMapView() {
     } else if (currentVizType === 'shift') {
         // Draw shift arrows map
         drawShiftMap(svg, path);
+    } else if (currentVizType === 'electoral') {
+        // Draw electoral vote cartogram
+        drawElectoralCartogram(svg);
     }
     
     console.log(`Map view updated to: ${currentView}, viz type: ${currentVizType}`);
@@ -886,4 +930,1272 @@ function drawArrows(svg, arrowData, viewType) {
 function getCountyByFIPS(fips) {
     const county = d3.select(`[data-fips="${fips}"]`);
     return county.empty() ? null : county.datum();
+}
+
+function calculateNationalTotals() {
+    // Calculate national vote totals for each year
+    Object.keys(allElectionData).forEach(year => {
+        const yearData = allElectionData[year];
+        
+        nationalData[year] = {
+            republican: 0,
+            democrat: 0,
+            other: 0,
+            total: 0
+        };
+        
+        yearData.forEach(row => {
+            const party = row.party;
+            const votes = +row.candidatevotes;
+            
+            nationalData[year].total += votes;
+            
+            if (party === 'REPUBLICAN') {
+                nationalData[year].republican += votes;
+            } else if (party === 'DEMOCRAT') {
+                nationalData[year].democrat += votes;
+            } else {
+                nationalData[year].other += votes;
+            }
+        });
+    });
+    
+    console.log('National data calculated:', nationalData);
+}
+
+function createTimeSeriesChart() {
+    const margin = {top: 30, right: 120, bottom: 50, left: 60};
+    const width = 960 - margin.left - margin.right;
+    const height = 300 - margin.top - margin.bottom;
+    
+    const svg = d3.select("#time-series-chart")
+        .attr("viewBox", [0, 0, 960, 300])
+        .attr("width", "100%")
+        .attr("height", "100%");
+    
+    svg.selectAll("*").remove();
+    
+    const g = svg.append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+    
+    // Prepare data
+    const years = Object.keys(nationalData).map(d => +d).sort((a, b) => a - b);
+    
+    const timeSeriesData = years.map(year => {
+        const data = nationalData[year];
+        return {
+            year: year,
+            republican: (data.republican / data.total) * 100,
+            democrat: (data.democrat / data.total) * 100,
+            other: (data.other / data.total) * 100
+        };
+    });
+    
+    console.log('Time series data:', timeSeriesData);
+    
+    // Set up scales
+    const xScale = d3.scaleLinear()
+        .domain(d3.extent(years))
+        .range([0, width]);
+    
+    const yScale = d3.scaleLinear()
+        .domain([0, 60])
+        .range([height, 0]);
+    
+    // Add grid lines
+    g.append("g")
+        .attr("class", "grid")
+        .call(d3.axisLeft(yScale)
+            .tickSize(-width)
+            .tickFormat("")
+        );
+    
+    // Create axes
+    const xAxis = d3.axisBottom(xScale)
+        .tickFormat(d3.format("d"))
+        .tickValues(years);
+    
+    const yAxis = d3.axisLeft(yScale)
+        .tickFormat(d => d + "%");
+    
+    g.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${height})`)
+        .call(xAxis);
+    
+    g.append("g")
+        .attr("class", "axis")
+        .call(yAxis);
+    
+    // Add axis labels
+    g.append("text")
+        .attr("class", "axis-label")
+        .attr("text-anchor", "middle")
+        .attr("x", width / 2)
+        .attr("y", height + 40)
+        .text("Election Year");
+    
+    g.append("text")
+        .attr("class", "axis-label")
+        .attr("text-anchor", "middle")
+        .attr("transform", "rotate(-90)")
+        .attr("x", -height / 2)
+        .attr("y", -45)
+        .text("Vote Share (%)");
+    
+    // Create line generators
+    const lineRepublican = d3.line()
+        .x(d => xScale(d.year))
+        .y(d => yScale(d.republican))
+        .curve(d3.curveMonotoneX);
+    
+    const lineDemocrat = d3.line()
+        .x(d => xScale(d.year))
+        .y(d => yScale(d.democrat))
+        .curve(d3.curveMonotoneX);
+    
+    const lineOther = d3.line()
+        .x(d => xScale(d.year))
+        .y(d => yScale(d.other))
+        .curve(d3.curveMonotoneX);
+    
+    // Draw lines
+    g.append("path")
+        .datum(timeSeriesData)
+        .attr("class", "line-republican")
+        .attr("d", lineRepublican);
+    
+    g.append("path")
+        .datum(timeSeriesData)
+        .attr("class", "line-democrat")
+        .attr("d", lineDemocrat);
+    
+    g.append("path")
+        .datum(timeSeriesData)
+        .attr("class", "line-other")
+        .attr("d", lineOther);
+    
+    // Add dots for each data point
+    g.selectAll(".dot-republican")
+        .data(timeSeriesData)
+        .join("circle")
+        .attr("class", "dot-republican")
+        .attr("cx", d => xScale(d.year))
+        .attr("cy", d => yScale(d.republican))
+        .attr("r", 5)
+        .on("mouseover", function(event, d) {
+            d3.select(this).attr("r", 7);
+            showTooltip(event, d, 'Republican');
+        })
+        .on("mouseout", function() {
+            d3.select(this).attr("r", 5);
+            hideTooltip();
+        })
+        .on("click", function(event, d) {
+            updateYearFromChart(d.year);
+        });
+    
+    g.selectAll(".dot-democrat")
+        .data(timeSeriesData)
+        .join("circle")
+        .attr("class", "dot-democrat")
+        .attr("cx", d => xScale(d.year))
+        .attr("cy", d => yScale(d.democrat))
+        .attr("r", 5)
+        .on("mouseover", function(event, d) {
+            d3.select(this).attr("r", 7);
+            showTooltip(event, d, 'Democrat');
+        })
+        .on("mouseout", function() {
+            d3.select(this).attr("r", 5);
+            hideTooltip();
+        })
+        .on("click", function(event, d) {
+            updateYearFromChart(d.year);
+        });
+    
+    g.selectAll(".dot-other")
+        .data(timeSeriesData)
+        .join("circle")
+        .attr("class", "dot-other")
+        .attr("cx", d => xScale(d.year))
+        .attr("cy", d => yScale(d.other))
+        .attr("r", 4)
+        .on("mouseover", function(event, d) {
+            d3.select(this).attr("r", 6);
+            showTooltip(event, d, 'Other');
+        })
+        .on("mouseout", function() {
+            d3.select(this).attr("r", 4);
+            hideTooltip();
+        })
+        .on("click", function(event, d) {
+            updateYearFromChart(d.year);
+        });
+    
+    // Add current year marker
+    const yearMarker = g.append("line")
+        .attr("class", "year-marker")
+        .attr("x1", xScale(currentYear))
+        .attr("x2", xScale(currentYear))
+        .attr("y1", 0)
+        .attr("y2", height);
+    
+    // Store reference for updates
+    svg.yearMarker = yearMarker;
+    svg.xScale = xScale;
+    
+    // Add legend
+    const legend = g.append("g")
+        .attr("class", "chart-legend")
+        .attr("transform", `translate(${width + 15}, 20)`);
+    
+    const legendData = [
+        { label: "Republican", color: "#d62728", class: "line-republican" },
+        { label: "Democrat", color: "#1f77b4", class: "line-democrat" },
+        { label: "Other", color: "#7f7f7f", class: "line-other" }
+    ];
+    
+    const legendItems = legend.selectAll(".legend-item")
+        .data(legendData)
+        .join("g")
+        .attr("class", "legend-item")
+        .attr("transform", (d, i) => `translate(0, ${i * 25})`);
+    
+    legendItems.append("line")
+        .attr("x1", 0)
+        .attr("x2", 20)
+        .attr("y1", 0)
+        .attr("y2", 0)
+        .attr("stroke", d => d.color)
+        .attr("stroke-width", 3)
+        .attr("stroke-dasharray", d => d.label === "Other" ? "5,5" : "0");
+    
+    legendItems.append("text")
+        .attr("x", 25)
+        .attr("y", 4)
+        .text(d => d.label)
+        .style("font-size", "13px")
+        .style("fill", "#333");
+}
+
+function showTooltip(event, d, party) {
+    const value = party === 'Republican' ? d.republican : 
+                  party === 'Democrat' ? d.democrat : d.other;
+    
+    const tooltip = d3.select("#county-info");
+    tooltip.html(`
+        <strong>Year:</strong> ${d.year}<br>
+        <strong>Party:</strong> ${party}<br>
+        <strong>Vote Share:</strong> ${value.toFixed(2)}%<br>
+        <em>Click to jump to this year</em>
+    `);
+}
+
+function hideTooltip() {
+    // Don't clear tooltip, keep it for map hover info
+}
+
+function updateYearFromChart(year) {
+    currentYear = year;
+    document.getElementById('year-slider').value = year;
+    document.getElementById('year-display').textContent = year;
+    processYearData(year);
+    updateMapView();
+    updateYearMarker();
+    updateScatterplot();
+}
+
+function updateYearMarker() {
+    const svg = d3.select("#time-series-chart");
+    const yearMarker = svg.yearMarker;
+    const xScale = svg.xScale;
+    
+    if (yearMarker && xScale) {
+        yearMarker
+            .transition()
+            .duration(300)
+            .attr("x1", xScale(currentYear))
+            .attr("x2", xScale(currentYear));
+    }
+}
+
+function createScatterplot() {
+    const margin = {top: 30, right: 20, bottom: 60, left: 70};
+    const width = 960 - margin.left - margin.right;
+    const height = 500 - margin.top - margin.bottom;
+    
+    const svg = d3.select("#scatterplot-chart")
+        .attr("viewBox", [0, 0, 960, 500])
+        .attr("width", "100%")
+        .attr("height", "100%");
+    
+    svg.selectAll("*").remove();
+    
+    const g = svg.append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+    
+    // Prepare data - use current year's election data
+    const scatterData = Object.entries(electionData)
+        .map(([fips, data]) => {
+            const total = data.total;
+            const demVotes = data.democrat;
+            const demShare = (demVotes / total) * 100;
+            
+            // Use total votes as proxy for population/density
+            // Counties with more votes tend to be more urban
+            return {
+                fips: fips,
+                name: data.county_name,
+                state: data.state,
+                totalVotes: total,
+                demShare: demShare,
+                republican: data.republican,
+                democrat: data.democrat,
+                winner: data.republican > data.democrat ? 'Republican' : 'Democrat'
+            };
+        })
+        .filter(d => d.totalVotes > 0 && !isNaN(d.demShare));
+    
+    console.log('Scatterplot data points:', scatterData.length);
+    
+    // Set up scales
+    // Log scale for votes (urban vs rural proxy)
+    const xScale = d3.scaleLog()
+        .domain([d3.min(scatterData, d => d.totalVotes), d3.max(scatterData, d => d.totalVotes)])
+        .range([0, width])
+        .nice();
+    
+    const yScale = d3.scaleLinear()
+        .domain([0, 100])
+        .range([height, 0]);
+    
+    // Size scale for circles
+    const sizeScale = d3.scaleSqrt()
+        .domain([0, d3.max(scatterData, d => d.totalVotes)])
+        .range([2, 15]);
+    
+    // Add grid lines
+    g.append("g")
+        .attr("class", "grid")
+        .attr("opacity", 0.1)
+        .call(d3.axisLeft(yScale)
+            .tickSize(-width)
+            .tickFormat("")
+        );
+    
+    g.append("g")
+        .attr("class", "grid")
+        .attr("opacity", 0.1)
+        .attr("transform", `translate(0,${height})`)
+        .call(d3.axisBottom(xScale)
+            .tickSize(-height)
+            .tickFormat("")
+        );
+    
+    // Create axes
+    const xAxis = d3.axisBottom(xScale)
+        .tickFormat(d => {
+            if (d >= 1000000) return (d / 1000000).toFixed(1) + "M";
+            if (d >= 1000) return (d / 1000).toFixed(0) + "K";
+            return d;
+        });
+    
+    const yAxis = d3.axisLeft(yScale)
+        .tickFormat(d => d + "%");
+    
+    g.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${height})`)
+        .call(xAxis);
+    
+    g.append("g")
+        .attr("class", "axis")
+        .call(yAxis);
+    
+    // Add axis labels
+    g.append("text")
+        .attr("class", "axis-label")
+        .attr("text-anchor", "middle")
+        .attr("x", width / 2)
+        .attr("y", height + 45)
+        .style("font-size", "13px")
+        .style("font-weight", "600")
+        .text("Total Votes (Log Scale) - Proxy for Urban/Rural");
+    
+    g.append("text")
+        .attr("class", "axis-label")
+        .attr("text-anchor", "middle")
+        .attr("transform", "rotate(-90)")
+        .attr("x", -height / 2)
+        .attr("y", -50)
+        .style("font-size", "13px")
+        .style("font-weight", "600")
+        .text("Democratic Vote Share (%)");
+    
+    // Add reference line at 50%
+    g.append("line")
+        .attr("x1", 0)
+        .attr("x2", width)
+        .attr("y1", yScale(50))
+        .attr("y2", yScale(50))
+        .attr("stroke", "#999")
+        .attr("stroke-width", 1)
+        .attr("stroke-dasharray", "5,5")
+        .attr("opacity", 0.5);
+    
+    g.append("text")
+        .attr("x", width - 5)
+        .attr("y", yScale(50) - 5)
+        .attr("text-anchor", "end")
+        .style("font-size", "11px")
+        .style("fill", "#666")
+        .text("50% (Even Split)");
+    
+    // Draw scatter dots
+    const dots = g.append("g")
+        .attr("class", "scatter-dots")
+        .selectAll("circle")
+        .data(scatterData)
+        .join("circle")
+        .attr("class", "scatter-dot")
+        .attr("cx", d => xScale(d.totalVotes))
+        .attr("cy", d => yScale(d.demShare))
+        .attr("r", d => sizeScale(d.totalVotes))
+        .attr("fill", d => d.winner === 'Democrat' ? "#1f77b4" : "#d62728")
+        .on("mouseover", function(event, d) {
+            d3.select(this)
+                .attr("opacity", 1)
+                .attr("stroke-width", 2)
+                .attr("stroke", "#000");
+            
+            const repPct = ((d.republican / d.totalVotes) * 100).toFixed(1);
+            const demPct = ((d.democrat / d.totalVotes) * 100).toFixed(1);
+            const margin = Math.abs(d.demShare - 50).toFixed(1);
+            
+            d3.select("#county-info").html(`
+                <strong>Year:</strong> ${currentYear}<br>
+                <strong>County:</strong> ${d.name}, ${d.state}<br>
+                <strong>Total Votes:</strong> ${d.totalVotes.toLocaleString()}<br>
+                <strong>Winner:</strong> ${d.winner}<br>
+                <strong>Democratic:</strong> ${d.democrat.toLocaleString()} (${demPct}%)<br>
+                <strong>Republican:</strong> ${d.republican.toLocaleString()} (${repPct}%)<br>
+                <strong>Margin from 50%:</strong> ${margin}%
+            `);
+        })
+        .on("mouseout", function() {
+            d3.select(this)
+                .attr("opacity", 0.7)
+                .attr("stroke-width", 1)
+                .attr("stroke", "#fff");
+        });
+    
+    // Add legend
+    const legend = g.append("g")
+        .attr("class", "chart-legend")
+        .attr("transform", `translate(${width - 150}, 10)`);
+    
+    legend.append("text")
+        .attr("x", 0)
+        .attr("y", 0)
+        .style("font-size", "13px")
+        .style("font-weight", "600")
+        .style("fill", "#333")
+        .text("Winner:");
+    
+    const legendItems = [
+        { label: "Democrat", color: "#1f77b4" },
+        { label: "Republican", color: "#d62728" }
+    ];
+    
+    const legendItem = legend.selectAll(".legend-item")
+        .data(legendItems)
+        .join("g")
+        .attr("class", "legend-item")
+        .attr("transform", (d, i) => `translate(0, ${(i + 1) * 20})`);
+    
+    legendItem.append("circle")
+        .attr("cx", 5)
+        .attr("cy", 0)
+        .attr("r", 6)
+        .attr("fill", d => d.color)
+        .attr("stroke", "#fff")
+        .attr("stroke-width", 1);
+    
+    legendItem.append("text")
+        .attr("x", 15)
+        .attr("y", 4)
+        .text(d => d.label)
+        .style("font-size", "12px")
+        .style("fill", "#333");
+    
+    // Add note about size
+    legend.append("text")
+        .attr("x", 0)
+        .attr("y", 60)
+        .style("font-size", "11px")
+        .style("fill", "#666")
+        .style("font-style", "italic")
+        .text("Size = Population");
+    
+    // Store references for updates
+    svg.scatterG = g;
+    svg.xScale = xScale;
+    svg.yScale = yScale;
+    svg.sizeScale = sizeScale;
+}
+
+function updateScatterplot() {
+    const svg = d3.select("#scatterplot-chart");
+    const g = svg.scatterG;
+    const xScale = svg.xScale;
+    const yScale = svg.yScale;
+    const sizeScale = svg.sizeScale;
+    
+    if (!g || !xScale || !yScale) return;
+    
+    // Prepare updated data
+    const scatterData = Object.entries(electionData)
+        .map(([fips, data]) => {
+            const total = data.total;
+            const demVotes = data.democrat;
+            const demShare = (demVotes / total) * 100;
+            
+            return {
+                fips: fips,
+                name: data.county_name,
+                state: data.state,
+                totalVotes: total,
+                demShare: demShare,
+                republican: data.republican,
+                democrat: data.democrat,
+                winner: data.republican > data.democrat ? 'Republican' : 'Democrat'
+            };
+        })
+        .filter(d => d.totalVotes > 0 && !isNaN(d.demShare));
+    
+    // Update scales domain
+    xScale.domain([d3.min(scatterData, d => d.totalVotes), d3.max(scatterData, d => d.totalVotes)]).nice();
+    sizeScale.domain([0, d3.max(scatterData, d => d.totalVotes)]);
+    
+    // Update axes
+    const xAxis = d3.axisBottom(xScale)
+        .tickFormat(d => {
+            if (d >= 1000000) return (d / 1000000).toFixed(1) + "M";
+            if (d >= 1000) return (d / 1000).toFixed(0) + "K";
+            return d;
+        });
+    
+    g.select(".axis")
+        .transition()
+        .duration(500)
+        .call(xAxis);
+    
+    // Update dots
+    const dots = g.select(".scatter-dots")
+        .selectAll("circle")
+        .data(scatterData, d => d.fips);
+    
+    dots.exit()
+        .transition()
+        .duration(300)
+        .attr("r", 0)
+        .remove();
+    
+    dots.enter()
+        .append("circle")
+        .attr("class", "scatter-dot")
+        .attr("cx", d => xScale(d.totalVotes))
+        .attr("cy", d => yScale(d.demShare))
+        .attr("r", 0)
+        .attr("fill", d => d.winner === 'Democrat' ? "#1f77b4" : "#d62728")
+        .on("mouseover", function(event, d) {
+            d3.select(this)
+                .attr("opacity", 1)
+                .attr("stroke-width", 2)
+                .attr("stroke", "#000");
+            
+            const repPct = ((d.republican / d.totalVotes) * 100).toFixed(1);
+            const demPct = ((d.democrat / d.totalVotes) * 100).toFixed(1);
+            const margin = Math.abs(d.demShare - 50).toFixed(1);
+            
+            d3.select("#county-info").html(`
+                <strong>Year:</strong> ${currentYear}<br>
+                <strong>County:</strong> ${d.name}, ${d.state}<br>
+                <strong>Total Votes:</strong> ${d.totalVotes.toLocaleString()}<br>
+                <strong>Winner:</strong> ${d.winner}<br>
+                <strong>Democratic:</strong> ${d.democrat.toLocaleString()} (${demPct}%)<br>
+                <strong>Republican:</strong> ${d.republican.toLocaleString()} (${repPct}%)<br>
+                <strong>Margin from 50%:</strong> ${margin}%
+            `);
+        })
+        .on("mouseout", function() {
+            d3.select(this)
+                .attr("opacity", 0.7)
+                .attr("stroke-width", 1)
+                .attr("stroke", "#fff");
+        })
+        .merge(dots)
+        .transition()
+        .duration(500)
+        .attr("cx", d => xScale(d.totalVotes))
+        .attr("cy", d => yScale(d.demShare))
+        .attr("r", d => sizeScale(d.totalVotes))
+        .attr("fill", d => d.winner === 'Democrat' ? "#1f77b4" : "#d62728");
+}
+
+function createVolatilityChart() {
+    const margin = {top: 30, right: 20, bottom: 100, left: 200};
+    const width = 960 - margin.left - margin.right;
+    const height = 600 - margin.top - margin.bottom;
+    
+    const svg = d3.select("#volatility-chart")
+        .attr("viewBox", [0, 0, 960, 600])
+        .attr("width", "100%")
+        .attr("height", "100%");
+    
+    svg.selectAll("*").remove();
+    
+    const g = svg.append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+    
+    // Calculate volatility for each state
+    const years = Object.keys(allElectionData).map(d => +d).sort((a, b) => a - b);
+    const stateVolatility = {};
+    
+    // First, calculate margins for each state in each year
+    const stateMargins = {};
+    years.forEach(year => {
+        const yearData = allElectionData[year.toString()];
+        const stateVotes = {};
+        
+        yearData.forEach(row => {
+            const state = row.state_po;
+            const party = row.party;
+            const votes = +row.candidatevotes;
+            
+            if (!stateVotes[state]) {
+                stateVotes[state] = { republican: 0, democrat: 0, total: 0 };
+            }
+            
+            stateVotes[state].total += votes;
+            if (party === 'REPUBLICAN') {
+                stateVotes[state].republican += votes;
+            } else if (party === 'DEMOCRAT') {
+                stateVotes[state].democrat += votes;
+            }
+        });
+        
+        stateMargins[year] = {};
+        Object.entries(stateVotes).forEach(([state, votes]) => {
+            // Calculate Democratic margin (positive = Dem win, negative = Rep win)
+            const demMargin = ((votes.democrat - votes.republican) / votes.total) * 100;
+            stateMargins[year][state] = demMargin;
+        });
+    });
+    
+    // Calculate average absolute shift for each state
+    Object.keys(stateMargins[years[0]]).forEach(state => {
+        const shifts = [];
+        for (let i = 1; i < years.length; i++) {
+            const prevMargin = stateMargins[years[i-1]][state];
+            const currMargin = stateMargins[years[i]][state];
+            if (prevMargin !== undefined && currMargin !== undefined) {
+                shifts.push(Math.abs(currMargin - prevMargin));
+            }
+        }
+        if (shifts.length > 0) {
+            stateVolatility[state] = {
+                avgShift: d3.mean(shifts),
+                maxShift: d3.max(shifts),
+                shifts: shifts
+            };
+        }
+    });
+    
+    // Convert to array and sort by average shift
+    const volatilityData = Object.entries(stateVolatility)
+        .map(([state, data]) => ({
+            state: state,
+            avgShift: data.avgShift,
+            maxShift: data.maxShift,
+            shifts: data.shifts
+        }))
+        .sort((a, b) => b.avgShift - a.avgShift);
+    
+    console.log('State volatility data:', volatilityData);
+    
+    // Set up scales
+    const xScale = d3.scaleLinear()
+        .domain([0, d3.max(volatilityData, d => d.avgShift)])
+        .range([0, width])
+        .nice();
+    
+    const yScale = d3.scaleBand()
+        .domain(volatilityData.map(d => d.state))
+        .range([0, height])
+        .padding(0.2);
+    
+    // Color scale based on volatility
+    const colorScale = d3.scaleSequential(d3.interpolateYlOrRd)
+        .domain([0, d3.max(volatilityData, d => d.avgShift)]);
+    
+    // Create axes
+    const xAxis = d3.axisBottom(xScale)
+        .tickFormat(d => d.toFixed(1) + "%");
+    
+    const yAxis = d3.axisLeft(yScale);
+    
+    g.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${height})`)
+        .call(xAxis);
+    
+    g.append("g")
+        .attr("class", "axis")
+        .call(yAxis);
+    
+    // Add axis label
+    g.append("text")
+        .attr("class", "axis-label")
+        .attr("text-anchor", "middle")
+        .attr("x", width / 2)
+        .attr("y", height + 40)
+        .style("font-size", "13px")
+        .style("font-weight", "600")
+        .text("Average Shift Between Elections (%)");
+    
+    // Draw bars
+    g.selectAll(".volatility-bar")
+        .data(volatilityData)
+        .join("rect")
+        .attr("class", "volatility-bar")
+        .attr("x", 0)
+        .attr("y", d => yScale(d.state))
+        .attr("width", d => xScale(d.avgShift))
+        .attr("height", yScale.bandwidth())
+        .attr("fill", d => colorScale(d.avgShift))
+        .on("mouseover", function(event, d) {
+            d3.select(this).attr("opacity", 1).attr("stroke", "#000").attr("stroke-width", 1);
+            
+            const shiftsText = d.shifts.map((s, i) => 
+                `${years[i]} → ${years[i+1]}: ${s.toFixed(2)}%`
+            ).join('<br>');
+            
+            d3.select("#county-info").html(`
+                <strong>State:</strong> ${d.state}<br>
+                <strong>Average Shift:</strong> ${d.avgShift.toFixed(2)}%<br>
+                <strong>Maximum Shift:</strong> ${d.maxShift.toFixed(2)}%<br>
+                <strong>Shifts by Election:</strong><br>
+                <div style="font-size: 0.9em; margin-top: 5px;">${shiftsText}</div>
+            `);
+        })
+        .on("mouseout", function() {
+            d3.select(this).attr("opacity", 0.8).attr("stroke", "none");
+        });
+    
+    // Add value labels on bars
+    g.selectAll(".bar-label")
+        .data(volatilityData)
+        .join("text")
+        .attr("class", "bar-label")
+        .attr("x", d => xScale(d.avgShift) + 5)
+        .attr("y", d => yScale(d.state) + yScale.bandwidth() / 2)
+        .attr("dy", "0.35em")
+        .style("font-size", "10px")
+        .style("fill", "#333")
+        .text(d => d.avgShift.toFixed(1) + "%");
+    
+    // Add note about top swing states
+    const topSwingStates = volatilityData.slice(0, 10).map(d => d.state).join(', ');
+    g.append("text")
+        .attr("x", width / 2)
+        .attr("y", -10)
+        .attr("text-anchor", "middle")
+        .style("font-size", "12px")
+        .style("fill", "#666")
+        .style("font-style", "italic")
+        .text(`Most volatile: ${topSwingStates}`);
+}
+
+function createSwingStatesChart() {
+    const margin = {top: 30, right: 150, bottom: 50, left: 60};
+    const width = 960 - margin.left - margin.right;
+    const height = 400 - margin.top - margin.bottom;
+    
+    const svg = d3.select("#swing-states-chart")
+        .attr("viewBox", [0, 0, 960, 400])
+        .attr("width", "100%")
+        .attr("height", "100%");
+    
+    svg.selectAll("*").remove();
+    
+    const g = svg.append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+    
+    // Define key swing states to track
+    const swingStates = ['PA', 'MI', 'WI', 'AZ', 'GA', 'NV', 'NC', 'FL', 'OH'];
+    const years = Object.keys(allElectionData).map(d => +d).sort((a, b) => a - b);
+    
+    // Calculate margins for swing states over time
+    const swingStateData = {};
+    
+    years.forEach(year => {
+        const yearData = allElectionData[year.toString()];
+        const stateVotes = {};
+        
+        yearData.forEach(row => {
+            const state = row.state_po;
+            if (!swingStates.includes(state)) return;
+            
+            const party = row.party;
+            const votes = +row.candidatevotes;
+            
+            if (!stateVotes[state]) {
+                stateVotes[state] = { republican: 0, democrat: 0, total: 0 };
+            }
+            
+            stateVotes[state].total += votes;
+            if (party === 'REPUBLICAN') {
+                stateVotes[state].republican += votes;
+            } else if (party === 'DEMOCRAT') {
+                stateVotes[state].democrat += votes;
+            }
+        });
+        
+        Object.entries(stateVotes).forEach(([state, votes]) => {
+            if (!swingStateData[state]) {
+                swingStateData[state] = [];
+            }
+            // Calculate Democratic margin (positive = Dem win, negative = Rep win)
+            const demMargin = ((votes.democrat - votes.republican) / votes.total) * 100;
+            swingStateData[state].push({
+                year: year,
+                margin: demMargin,
+                winner: demMargin > 0 ? 'Democrat' : 'Republican'
+            });
+        });
+    });
+    
+    console.log('Swing state data:', swingStateData);
+    
+    // Set up scales
+    const xScale = d3.scaleLinear()
+        .domain(d3.extent(years))
+        .range([0, width]);
+    
+    const yScale = d3.scaleLinear()
+        .domain([-20, 20])  // -20% to +20% margin
+        .range([height, 0]);
+    
+    // Color scale for states
+    const colorScale = d3.scaleOrdinal(d3.schemeTableau10)
+        .domain(swingStates);
+    
+    // Add grid lines
+    g.append("g")
+        .attr("class", "grid")
+        .attr("opacity", 0.1)
+        .call(d3.axisLeft(yScale)
+            .tickSize(-width)
+            .tickFormat("")
+        );
+    
+    // Create axes
+    const xAxis = d3.axisBottom(xScale)
+        .tickFormat(d3.format("d"))
+        .tickValues(years);
+    
+    const yAxis = d3.axisLeft(yScale)
+        .tickFormat(d => {
+            if (d > 0) return "D+" + d + "%";
+            if (d < 0) return "R+" + Math.abs(d) + "%";
+            return "Even";
+        });
+    
+    g.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${height})`)
+        .call(xAxis);
+    
+    g.append("g")
+        .attr("class", "axis")
+        .call(yAxis);
+    
+    // Add axis labels
+    g.append("text")
+        .attr("class", "axis-label")
+        .attr("text-anchor", "middle")
+        .attr("x", width / 2)
+        .attr("y", height + 40)
+        .style("font-size", "13px")
+        .style("font-weight", "600")
+        .text("Election Year");
+    
+    g.append("text")
+        .attr("class", "axis-label")
+        .attr("text-anchor", "middle")
+        .attr("transform", "rotate(-90)")
+        .attr("x", -height / 2)
+        .attr("y", -45)
+        .style("font-size", "13px")
+        .style("font-weight", "600")
+        .text("Democratic Margin");
+    
+    // Add zero line
+    g.append("line")
+        .attr("x1", 0)
+        .attr("x2", width)
+        .attr("y1", yScale(0))
+        .attr("y2", yScale(0))
+        .attr("stroke", "#333")
+        .attr("stroke-width", 2)
+        .attr("stroke-dasharray", "5,5")
+        .attr("opacity", 0.5);
+    
+    // Republican zone label
+    g.append("text")
+        .attr("x", width - 5)
+        .attr("y", yScale(-15))
+        .attr("text-anchor", "end")
+        .style("font-size", "11px")
+        .style("fill", "#d62728")
+        .style("font-weight", "600")
+        .text("← Republican");
+    
+    // Democrat zone label
+    g.append("text")
+        .attr("x", width - 5)
+        .attr("y", yScale(15))
+        .attr("text-anchor", "end")
+        .style("font-size", "11px")
+        .style("fill", "#1f77b4")
+        .style("font-weight", "600")
+        .text("← Democrat");
+    
+    // Create line generator
+    const line = d3.line()
+        .x(d => xScale(d.year))
+        .y(d => yScale(d.margin))
+        .curve(d3.curveMonotoneX);
+    
+    // Draw lines for each state
+    Object.entries(swingStateData).forEach(([state, data]) => {
+        g.append("path")
+            .datum(data)
+            .attr("class", "swing-state-line")
+            .attr("d", line)
+            .attr("stroke", colorScale(state))
+            .attr("data-state", state)
+            .on("mouseover", function(event) {
+                // Highlight this line
+                d3.selectAll(".swing-state-line").attr("opacity", 0.2);
+                d3.select(this).attr("opacity", 1).attr("stroke-width", 4);
+                
+                // Highlight dots
+                d3.selectAll(".swing-state-dot").attr("opacity", 0.2);
+                d3.selectAll(`.swing-state-dot[data-state="${state}"]`).attr("opacity", 1);
+                
+                // Show info
+                const latestData = data[data.length - 1];
+                d3.select("#county-info").html(`
+                    <strong>State:</strong> ${state}<br>
+                    <strong>Latest (${latestData.year}):</strong> ${latestData.winner}<br>
+                    <strong>Margin:</strong> ${Math.abs(latestData.margin).toFixed(2)}%<br>
+                    <em>Hover over dots for year-specific data</em>
+                `);
+            })
+            .on("mouseout", function() {
+                d3.selectAll(".swing-state-line").attr("opacity", 0.8).attr("stroke-width", 2.5);
+                d3.selectAll(".swing-state-dot").attr("opacity", 1);
+            });
+        
+        // Draw dots for each data point
+        g.selectAll(`.dot-${state}`)
+            .data(data)
+            .join("circle")
+            .attr("class", "swing-state-dot")
+            .attr("data-state", state)
+            .attr("cx", d => xScale(d.year))
+            .attr("cy", d => yScale(d.margin))
+            .attr("r", 4)
+            .attr("fill", colorScale(state))
+            .on("mouseover", function(event, d) {
+                d3.select(this).attr("r", 6);
+                
+                d3.select("#county-info").html(`
+                    <strong>State:</strong> ${state}<br>
+                    <strong>Year:</strong> ${d.year}<br>
+                    <strong>Winner:</strong> ${d.winner}<br>
+                    <strong>Margin:</strong> ${Math.abs(d.margin).toFixed(2)}%<br>
+                    <strong>Direction:</strong> ${d.margin > 0 ? 'D+' : 'R+'}${Math.abs(d.margin).toFixed(2)}%
+                `);
+            })
+            .on("mouseout", function() {
+                d3.select(this).attr("r", 4);
+            });
+    });
+    
+    // Add legend
+    const legend = g.append("g")
+        .attr("class", "chart-legend")
+        .attr("transform", `translate(${width + 15}, 0)`);
+    
+    legend.append("text")
+        .attr("x", 0)
+        .attr("y", 0)
+        .style("font-size", "13px")
+        .style("font-weight", "600")
+        .style("fill", "#333")
+        .text("States:");
+    
+    const legendItems = legend.selectAll(".legend-item")
+        .data(swingStates)
+        .join("g")
+        .attr("class", "legend-item")
+        .attr("transform", (d, i) => `translate(0, ${(i + 1) * 20})`)
+        .style("cursor", "pointer")
+        .on("mouseover", function(event, state) {
+            d3.selectAll(".swing-state-line").attr("opacity", 0.2);
+            d3.select(`.swing-state-line[data-state="${state}"]`).attr("opacity", 1).attr("stroke-width", 4);
+            d3.selectAll(".swing-state-dot").attr("opacity", 0.2);
+            d3.selectAll(`.swing-state-dot[data-state="${state}"]`).attr("opacity", 1);
+        })
+        .on("mouseout", function() {
+            d3.selectAll(".swing-state-line").attr("opacity", 0.8).attr("stroke-width", 2.5);
+            d3.selectAll(".swing-state-dot").attr("opacity", 1);
+        });
+    
+    legendItems.append("line")
+        .attr("x1", 0)
+        .attr("x2", 20)
+        .attr("y1", 0)
+        .attr("y2", 0)
+        .attr("stroke", d => colorScale(d))
+        .attr("stroke-width", 3);
+    
+    legendItems.append("text")
+        .attr("x", 25)
+        .attr("y", 4)
+        .text(d => d)
+        .style("font-size", "12px")
+        .style("fill", "#333");
+}
+
+function drawElectoralCartogram(svg) {
+    const width = 960;
+    const height = 600;
+    const circleRadius = 7;
+    const cellSize = 70; // Space between grid positions
+    const offsetX = 50;
+    const offsetY = 40;
+    
+    console.log('Drawing electoral cartogram');
+    
+    // Create container group
+    const g = svg.append("g")
+        .attr("class", "electoral-cartogram");
+    
+    // Prepare data for each state
+    const stateElectoralData = Object.keys(electoralVotes)
+        .filter(state => stateData[state] && stateGridPositions[state])
+        .map(state => {
+            const votes = stateData[state];
+            const evCount = electoralVotes[state];
+            const pos = stateGridPositions[state];
+            
+            // Determine winner
+            const winner = votes.republican > votes.democrat ? 'Republican' : 'Democrat';
+            const color = winner === 'Republican' ? '#d62728' : '#1f77b4';
+            
+            // Calculate margin for intensity
+            const margin = Math.abs(votes.republican - votes.democrat) / votes.total;
+            const intensity = Math.min(margin * 2, 1);
+            const finalColor = winner === 'Republican' 
+                ? d3.interpolateReds(0.4 + intensity * 0.5)
+                : d3.interpolateBlues(0.4 + intensity * 0.5);
+            
+            return {
+                state: state,
+                evCount: evCount,
+                gridX: pos.x,
+                gridY: pos.y,
+                winner: winner,
+                color: finalColor,
+                votes: votes
+            };
+        });
+    
+    console.log('Electoral data:', stateElectoralData);
+    
+    // Create groups for each state
+    const stateGroups = g.selectAll(".state-electoral-group")
+        .data(stateElectoralData)
+        .join("g")
+        .attr("class", "state-electoral-group")
+        .attr("transform", d => `translate(${offsetX + d.gridX * cellSize}, ${offsetY + d.gridY * cellSize})`);
+    
+    // For each state, create circles arranged in a compact grid
+    stateGroups.each(function(stateData) {
+        const group = d3.select(this);
+        const evCount = stateData.evCount;
+        
+        // Calculate how to arrange the circles (try to make it squarish)
+        const cols = Math.ceil(Math.sqrt(evCount));
+        const rows = Math.ceil(evCount / cols);
+        
+        // Tighter spacing between circles
+        const spacing = circleRadius * 2 + 1;
+        
+        // Create circles for each electoral vote
+        const circles = [];
+        for (let i = 0; i < evCount; i++) {
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            circles.push({
+                x: (col - (cols - 1) / 2) * spacing,
+                y: (row - (rows - 1) / 2) * spacing,
+                index: i
+            });
+        }
+        
+        // Draw the circles
+        group.selectAll("circle")
+            .data(circles)
+            .join("circle")
+            .attr("class", "electoral-circle")
+            .attr("cx", d => d.x)
+            .attr("cy", d => d.y)
+            .attr("r", circleRadius)
+            .attr("fill", stateData.color)
+            .on("mouseover", function(event) {
+                // Highlight all circles in this state
+                group.selectAll("circle")
+                    .attr("stroke", "#000")
+                    .attr("stroke-width", 3);
+                
+                const votes = stateData.votes;
+                const repPct = ((votes.republican / votes.total) * 100).toFixed(1);
+                const demPct = ((votes.democrat / votes.total) * 100).toFixed(1);
+                const margin = Math.abs(repPct - demPct).toFixed(1);
+                
+                d3.select("#county-info").html(`
+                    <strong>Year:</strong> ${currentYear}<br>
+                    <strong>State:</strong> ${stateData.state}<br>
+                    <strong>Electoral Votes:</strong> ${stateData.evCount}<br>
+                    <strong>Winner:</strong> ${stateData.winner}<br>
+                    <strong>Margin:</strong> ${margin}%<br>
+                    <strong>Republican:</strong> ${votes.republican.toLocaleString()} (${repPct}%)<br>
+                    <strong>Democrat:</strong> ${votes.democrat.toLocaleString()} (${demPct}%)<br>
+                    <strong>Total Votes:</strong> ${votes.total.toLocaleString()}
+                `);
+            })
+            .on("mouseout", function() {
+                group.selectAll("circle")
+                    .attr("stroke", "#fff")
+                    .attr("stroke-width", 1.5);
+            });
+        
+        // Add state label below the circles
+        const labelY = (rows / 2) * spacing + 18;
+        group.append("text")
+            .attr("class", "state-label-electoral")
+            .attr("x", 0)
+            .attr("y", labelY)
+            .text(stateData.state);
+        
+        // Add electoral vote count (only for states with more votes)
+        if (evCount > 6) {
+            group.append("text")
+                .attr("class", "electoral-count")
+                .attr("x", 0)
+                .attr("y", 0)
+                .attr("dy", "0.35em")
+                .text(evCount);
+        }
+    });
+    
+    // Add legend
+    const legend = svg.append("g")
+        .attr("class", "electoral-legend")
+        .attr("transform", `translate(${width - 150}, 20)`);
+    
+    legend.append("text")
+        .attr("x", 0)
+        .attr("y", 0)
+        .style("font-size", "14px")
+        .style("font-weight", "600")
+        .style("fill", "#333")
+        .text("Electoral Votes");
+    
+    legend.append("text")
+        .attr("x", 0)
+        .attr("y", 25)
+        .style("font-size", "12px")
+        .style("fill", "#666")
+        .text("Each circle = 1 vote");
+    
+    const legendItems = [
+        { label: "Republican", color: "#d62728" },
+        { label: "Democrat", color: "#1f77b4" }
+    ];
+    
+    const legendItem = legend.selectAll(".legend-item")
+        .data(legendItems)
+        .join("g")
+        .attr("class", "legend-item")
+        .attr("transform", (d, i) => `translate(0, ${50 + i * 25})`);
+    
+    legendItem.append("circle")
+        .attr("cx", 8)
+        .attr("cy", 0)
+        .attr("r", 8)
+        .attr("fill", d => d.color)
+        .attr("stroke", "#fff")
+        .attr("stroke-width", 1.5);
+    
+    legendItem.append("text")
+        .attr("x", 25)
+        .attr("y", 4)
+        .text(d => d.label)
+        .style("font-size", "12px")
+        .style("fill", "#333");
+    
+    // Add total count
+    const totalRepublican = stateElectoralData
+        .filter(d => d.winner === 'Republican')
+        .reduce((sum, d) => sum + d.evCount, 0);
+    
+    const totalDemocrat = stateElectoralData
+        .filter(d => d.winner === 'Democrat')
+        .reduce((sum, d) => sum + d.evCount, 0);
+    
+    legend.append("text")
+        .attr("x", 0)
+        .attr("y", 120)
+        .style("font-size", "13px")
+        .style("font-weight", "600")
+        .style("fill", "#333")
+        .text(`Total ${currentYear}:`);
+    
+    legend.append("text")
+        .attr("x", 0)
+        .attr("y", 140)
+        .style("font-size", "12px")
+        .style("fill", "#d62728")
+        .text(`R: ${totalRepublican}`);
+    
+    legend.append("text")
+        .attr("x", 0)
+        .attr("y", 160)
+        .style("font-size", "12px")
+        .style("fill", "#1f77b4")
+        .text(`D: ${totalDemocrat}`);
+    
+    legend.append("text")
+        .attr("x", 0)
+        .attr("y", 180)
+        .style("font-size", "11px")
+        .style("fill", "#666")
+        .text(`(270 to win)`);
 }
