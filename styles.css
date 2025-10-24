@@ -45,6 +45,166 @@ main {
     gap: 1rem;
 }
 
+#controls {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 1rem 1.5rem;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    border: 1px solid #dee2e6;
+    flex-wrap: wrap;
+}
+
+.control-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+#controls label {
+    font-weight: 600;
+    color: #333;
+    white-space: nowrap;
+}
+
+#view-select {
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    border: 2px solid #007bff;
+    border-radius: 4px;
+    background-color: white;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s;
+}
+
+#view-select:hover {
+    border-color: #0056b3;
+    background-color: #f8f9fa;
+}
+
+#view-select:focus {
+    border-color: #0056b3;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+#viz-type-select {
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    border: 2px solid #007bff;
+    border-radius: 4px;
+    background-color: white;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s;
+}
+
+#viz-type-select:hover {
+    border-color: #0056b3;
+    background-color: #f8f9fa;
+}
+
+#viz-type-select:focus {
+    border-color: #0056b3;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+#year-slider {
+    width: 200px;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, #007bff, #0056b3);
+    outline: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.slider-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    position: relative;
+}
+
+.slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    width: 200px;
+    margin-top: 0.25rem;
+    position: relative;
+}
+
+.tick {
+    font-size: 0.7rem;
+    color: #666;
+    text-align: center;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+}
+
+.tick::before {
+    content: '';
+    position: absolute;
+    width: 2px;
+    height: 6px;
+    background-color: #666;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.tick:hover {
+    color: #007bff;
+    font-weight: 600;
+}
+
+.tick:hover::before {
+    background-color: #007bff;
+    height: 8px;
+}
+
+#year-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #007bff;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+#year-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #007bff;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+#year-slider:hover::-webkit-slider-thumb {
+    background: #0056b3;
+    transform: scale(1.1);
+}
+
+#year-slider:hover::-moz-range-thumb {
+    background: #0056b3;
+    transform: scale(1.1);
+}
+
+#year-display {
+    font-weight: 700;
+    color: #007bff;
+    min-width: 45px;
+    display: inline-block;
+}
+
 #map-container {
     width: 100%;
     display: flex;
@@ -61,17 +221,57 @@ main {
 }
 
 .county {
-    fill: #ccc;
     stroke: #fff;
     stroke-width: 0.5px;
     cursor: pointer;
-    transition: fill 0.2s;
+    transition: stroke 0.2s;
 }
 
 .county:hover {
-    fill: #007bff;
+    stroke: #000;
+    stroke-width: 2px;
+}
+
+.state {
+    stroke: #333;
+    stroke-width: 1.5px;
+    cursor: pointer;
+    transition: stroke 0.2s;
+}
+
+.state:hover {
+    stroke: #000;
+    stroke-width: 3px;
+}
+
+.vote-circle {
+    cursor: pointer;
+    transition: all 0.2s;
     stroke: #333;
     stroke-width: 1px;
+}
+
+.vote-circle:hover {
+    stroke: #000;
+    stroke-width: 2.5px;
+    filter: brightness(1.1);
+}
+
+.shift-arrow {
+    cursor: pointer;
+    transition: all 0.2s;
+    stroke-width: 2px;
+}
+
+.shift-arrow:hover {
+    stroke-width: 3px;
+    filter: brightness(1.2);
+}
+
+.region-base-shift {
+    fill: #e0e0e0;
+    stroke: #999;
+    stroke-width: 0.5px;
 }
 
 .state-boundary {
