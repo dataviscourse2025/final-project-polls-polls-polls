@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polls Polls Polls</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://d3js.org/topojson.v3.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Polls Polls Polls</h1>
+            <p>Welcome to the polling application</p>
+        </header>
+        
+        <main>
+            <section id="content">
+                <div id="map-container">
+                    <svg id="us-map"></svg>
+                </div>
+                <div id="info-panel">
+                    <p>Hover over a county to see its information</p>
+                    <div id="county-info"></div>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>&copy; 2025 Polls Polls Polls</p>
+        </footer>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
