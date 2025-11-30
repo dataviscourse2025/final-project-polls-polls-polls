@@ -227,8 +227,8 @@ main {
 }
 
 .county {
-    stroke: #fff;
-    stroke-width: 0.5px;
+    stroke: #666;
+    stroke-width: 0.8px;
     cursor: pointer;
     transition: stroke 0.2s;
 }

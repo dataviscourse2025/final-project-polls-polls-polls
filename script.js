@@ -496,6 +496,18 @@ async function createUSMap() {
             .attr("class", "state-boundary")
             .attr("d", path);
         
+        // Draw outer borders (coastlines and international borders)
+        svg.append("path")
+            .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a === b))
+            .attr("class", "outer-boundary")
+            .attr("d", path)
+            .attr("fill", "none")
+            .attr("stroke", "#333")
+            .attr("stroke-width", 2)
+            .attr("stroke-linejoin", "round")
+            .attr("stroke-linecap", "round")
+            .attr("pointer-events", "none");
+        
         console.log('Map rendered successfully');
         
     } catch (error) {
@@ -646,6 +658,16 @@ function drawChoroplethMap(svg, path) {
             .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a !== b))
             .attr("class", "state-boundary")
             .attr("d", path);
+        
+        // Draw outer borders (coastlines)
+        svg.append("path")
+            .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a === b))
+            .attr("class", "outer-boundary")
+            .attr("d", path)
+            .attr("fill", "none")
+            .attr("stroke", "#333")
+            .attr("stroke-width", 2)
+            .attr("pointer-events", "none");
             
     } else {
         // Draw state view
@@ -888,6 +910,16 @@ function drawCircleMap(svg, path) {
         .attr("fill", "none")
         .attr("stroke", "#666")
         .attr("stroke-width", 1.5);
+    
+    // Draw outer borders (coastlines)
+    svg.append("path")
+        .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a === b))
+        .attr("class", "outer-boundary")
+        .attr("d", path)
+        .attr("fill", "none")
+        .attr("stroke", "#333")
+        .attr("stroke-width", 2)
+        .attr("pointer-events", "none");
 }
 
 function drawShiftMap(svg, path) {
@@ -1021,6 +1053,16 @@ function drawShiftMap(svg, path) {
         .attr("fill", "none")
         .attr("stroke", "#666")
         .attr("stroke-width", 1.5);
+    
+    // Draw outer borders (coastlines)
+    svg.append("path")
+        .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a === b))
+        .attr("class", "outer-boundary")
+        .attr("d", path)
+        .attr("fill", "none")
+        .attr("stroke", "#333")
+        .attr("stroke-width", 2)
+        .attr("pointer-events", "none");
 }
 
 function drawArrows(svg, arrowData, viewType) {
