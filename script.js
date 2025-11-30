@@ -1,3 +1,5 @@
+// python -m http.server 8080
+
 // Main JavaScript file for Polls Polls Polls
 
 // Global variables
