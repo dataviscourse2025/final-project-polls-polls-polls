@@ -12,7 +12,9 @@
     --text-secondary: #666;
     --border-color: #dee2e6;
     --border-light: #ddd;
-    --header-bg: #007bff;
+    --header-bg: #CC0000;
+    --accent-color: #CC0000;
+    --accent-hover: #990000;
     --map-bg: #f9f9f9;
     --shadow: rgba(0, 0, 0, 0.1);
 }
@@ -25,7 +27,9 @@ body.dark-mode {
     --text-secondary: #b0b0b0;
     --border-color: #444;
     --border-light: #555;
-    --header-bg: #0056b3;
+    --header-bg: #990000;
+    --accent-color: #CC0000;
+    --accent-hover: #AA0000;
     --map-bg: #2d2d2d;
     --shadow: rgba(0, 0, 0, 0.3);
 }
@@ -140,7 +144,7 @@ main {
 #view-select {
     padding: 0.5rem 1rem;
     font-size: 1rem;
-    border: 2px solid #007bff;
+    border: 2px solid var(--accent-color);
     border-radius: 4px;
     background-color: white;
     cursor: pointer;
@@ -149,19 +153,19 @@ main {
 }
 
 #view-select:hover {
-    border-color: #0056b3;
+    border-color: var(--accent-hover);
     background-color: #f8f9fa;
 }
 
 #view-select:focus {
-    border-color: #0056b3;
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    border-color: var(--accent-hover);
+    box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.1);
 }
 
 #viz-type-select {
     padding: 0.5rem 1rem;
     font-size: 1rem;
-    border: 2px solid #007bff;
+    border: 2px solid var(--accent-color);
     border-radius: 4px;
     background-color: white;
     cursor: pointer;
@@ -170,20 +174,20 @@ main {
 }
 
 #viz-type-select:hover {
-    border-color: #0056b3;
+    border-color: var(--accent-hover);
     background-color: #f8f9fa;
 }
 
 #viz-type-select:focus {
-    border-color: #0056b3;
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    border-color: var(--accent-hover);
+    box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.1);
 }
 
 #year-slider {
     width: 200px;
     height: 6px;
     border-radius: 3px;
-    background: linear-gradient(to right, #007bff, #0056b3);
+    background: linear-gradient(to right, var(--accent-color), var(--accent-hover));
     outline: none;
     cursor: pointer;
     -webkit-appearance: none;
@@ -226,12 +230,12 @@ main {
 }
 
 .tick:hover {
-    color: #007bff;
+    color: var(--accent-color);
     font-weight: 600;
 }
 
 .tick:hover::before {
-    background-color: #007bff;
+    background-color: var(--accent-color);
     height: 8px;
 }
 
@@ -241,7 +245,7 @@ main {
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: #007bff;
+    background: var(--accent-color);
     cursor: pointer;
     border: 2px solid white;
     box-shadow: 0 2px 4px rgba(0,0,0,0.2);
@@ -251,25 +255,25 @@ main {
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: #007bff;
+    background: var(--accent-color);
     cursor: pointer;
     border: 2px solid white;
     box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 
 #year-slider:hover::-webkit-slider-thumb {
-    background: #0056b3;
+    background: var(--accent-hover);
     transform: scale(1.1);
 }
 
 #year-slider:hover::-moz-range-thumb {
-    background: #0056b3;
+    background: var(--accent-hover);
     transform: scale(1.1);
 }
 
 #year-display {
     font-weight: 700;
-    color: #007bff;
+    color: var(--accent-color);
     min-width: 45px;
     display: inline-block;
 }
@@ -369,9 +373,9 @@ main {
 #info-panel h3 {
     margin-top: 0;
     margin-bottom: 0.5rem;
-    color: #007bff;
+    color: var(--accent-color);
     font-size: 1.2em;
-    border-bottom: 2px solid #007bff;
+    border-bottom: 2px solid var(--accent-color);
     padding-bottom: 0.5rem;
 }
 
@@ -390,7 +394,7 @@ main {
 }
 
 #county-info strong {
-    color: #007bff;
+    color: var(--accent-color);
 }
 
 /* Responsive design for smaller screens */
@@ -684,20 +688,20 @@ footer {
     padding: 8px 20px;
     font-size: 0.95rem;
     font-weight: 500;
-    border: 2px solid #007bff;
+    border: 2px solid var(--accent-color);
     background-color: white;
-    color: #007bff;
+    color: var(--accent-color);
     border-radius: 4px;
     cursor: pointer;
     transition: all 0.2s;
 }
 
 .view-toggle-btn:hover {
-    background-color: #e7f3ff;
+    background-color: #ffebeb;
 }
 
 .view-toggle-btn.active {
-    background-color: #007bff;
+    background-color: var(--accent-color);
     color: white;
 }
 
@@ -730,8 +734,8 @@ footer {
 
 .tab-btn.active {
     background-color: var(--bg-secondary);
-    color: #007bff;
-    border-bottom: 3px solid #007bff;
+    color: var(--accent-color);
+    border-bottom: 3px solid var(--accent-color);
     font-weight: 600;
 }
 
@@ -812,7 +816,7 @@ body:has(.charts-grid-view) .tab-navigation {
 .charts-grid-view .chart-panel:hover {
     transform: translateY(-4px);
     box-shadow: 0 6px 12px var(--shadow);
-    border-color: #007bff;
+    border-color: var(--accent-color);
 }
 
 /* Responsive adjustments */
@@ -837,4 +841,91 @@ body:has(.charts-grid-view) .tab-navigation {
         padding: 10px 16px;
         font-size: 0.9rem;
     }
+}
+
+/* Regression View Styles */
+#regression-controls {
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: var(--bg-tertiary);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#regression-controls label {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+#regression-demographic {
+    padding: 8px 15px;
+    font-size: 1rem;
+    border: 2px solid var(--accent-color);
+    border-radius: 4px;
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+#regression-demographic:hover {
+    border-color: var(--accent-hover);
+}
+
+#regression-demographic:focus {
+    outline: none;
+    border-color: var(--accent-hover);
+    box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.1);
+}
+
+#regression-chart {
+    width: 100%;
+    height: 600px;
+    display: block;
+}
+
+#regression-stats {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: var(--bg-tertiary);
+    border-radius: 6px;
+    border-left: 4px solid var(--accent-color);
+}
+
+#regression-stats h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    color: var(--accent-color);
+    font-size: 1.1em;
+}
+
+#regression-stats p {
+    margin: 5px 0;
+    color: var(--text-primary);
+    font-size: 0.95em;
+}
+
+#regression-stats strong {
+    color: var(--accent-color);
+}
+
+.regression-dot {
+    cursor: pointer;
+    stroke: #fff;
+    stroke-width: 1;
+    opacity: 0.6;
+}
+
+.regression-dot:hover {
+    opacity: 1;
+    stroke-width: 2;
+    stroke: #000;
+}
+
+.regression-line {
+    stroke: var(--accent-color);
+    stroke-width: 3;
+    fill: none;
 }

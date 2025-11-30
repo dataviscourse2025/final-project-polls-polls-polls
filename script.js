@@ -64,6 +64,7 @@ async function init() {
     createScatterplot();
     createVolatilityChart();
     createSwingStatesChart();
+    createRegressionChart();
     
     // Set up dropdown listener
     document.getElementById('view-select').addEventListener('change', (e) => {
@@ -2560,4 +2561,235 @@ function resizeChartsForGridView() {
     createScatterplot();
     createVolatilityChart();
     createSwingStatesChart();
+    createRegressionChart();
+}
+
+// Regression Analysis Functions
+function calculateLinearRegression(data) {
+    const n = data.length;
+    let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+    
+    data.forEach(d => {
+        sumX += d.x;
+        sumY += d.y;
+        sumXY += d.x * d.y;
+        sumX2 += d.x * d.x;
+    });
+    
+    const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+    const intercept = (sumY - slope * sumX) / n;
+    
+    // Calculate R-squared
+    const yMean = sumY / n;
+    let ssTotal = 0, ssResidual = 0;
+    
+    data.forEach(d => {
+        const yPred = slope * d.x + intercept;
+        ssTotal += (d.y - yMean) ** 2;
+        ssResidual += (d.y - yPred) ** 2;
+    });
+    
+    const rSquared = 1 - (ssResidual / ssTotal);
+    
+    return { slope, intercept, rSquared };
+}
+
+function createRegressionChart() {
+    const svg = d3.select("#regression-chart");
+    svg.selectAll("*").remove();
+    
+    const container = document.getElementById('regression-chart');
+    const width = container.clientWidth || 960;
+    const height = 600;
+    const margin = { top: 40, right: 40, bottom: 80, left: 80 };
+    const plotWidth = width - margin.left - margin.right;
+    const plotHeight = height - margin.top - margin.bottom;
+    
+    // Get selected demographic
+    const demographicSelect = document.getElementById('regression-demographic');
+    const selectedDemo = demographicSelect.value;
+    
+    // Prepare data
+    const regressionData = [];
+    Object.keys(electionData).forEach(fips => {
+        const demo = demographicData[fips];
+        const votes = electionData[fips];
+        
+        if (demo && votes && votes.total > 0) {
+            const demoValue = demo[selectedDemo];
+            const republicanShare = (votes.republican / votes.total) * 100;
+            
+            // Only include if demographic value is valid
+            if (demoValue !== undefined && demoValue !== null && !isNaN(demoValue)) {
+                regressionData.push({
+                    x: demoValue,
+                    y: republicanShare,
+                    fips: fips,
+                    county: demo.county_name,
+                    state: demo.state,
+                    total: votes.total
+                });
+            }
+        }
+    });
+    
+    if (regressionData.length === 0) {
+        svg.append("text")
+            .attr("x", width / 2)
+            .attr("y", height / 2)
+            .attr("text-anchor", "middle")
+            .style("font-size", "16px")
+            .style("fill", "#999")
+            .text("No data available for regression");
+        return;
+    }
+    
+    // Calculate regression
+    const regression = calculateLinearRegression(regressionData);
+    
+    // Create scales
+    const xExtent = d3.extent(regressionData, d => d.x);
+    const xScale = d3.scaleLinear()
+        .domain(xExtent)
+        .range([0, plotWidth])
+        .nice();
+    
+    const yScale = d3.scaleLinear()
+        .domain([0, 100])
+        .range([plotHeight, 0]);
+    
+    const sizeScale = d3.scaleSqrt()
+        .domain(d3.extent(regressionData, d => d.total))
+        .range([2, 15]);
+    
+    // Create main group
+    const g = svg.append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+    
+    // Add axes
+    const xAxis = d3.axisBottom(xScale);
+    const yAxis = d3.axisLeft(yScale);
+    
+    g.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${plotHeight})`)
+        .call(xAxis);
+    
+    g.append("g")
+        .attr("class", "axis")
+        .call(yAxis);
+    
+    // Add axis labels
+    const demographicLabels = {
+        'white': 'White Population %',
+        'black': 'Black Population %',
+        'hispanic': 'Hispanic Population %',
+        'asian': 'Asian Population %',
+        'native': 'Native American Population %',
+        'bachelors': "Bachelor's Degree or Higher %",
+        'median_household_income': 'Median Household Income ($)'
+    };
+    
+    g.append("text")
+        .attr("x", plotWidth / 2)
+        .attr("y", plotHeight + 50)
+        .attr("text-anchor", "middle")
+        .attr("class", "axis-label")
+        .style("font-size", "14px")
+        .style("font-weight", "600")
+        .text(demographicLabels[selectedDemo]);
+    
+    g.append("text")
+        .attr("transform", "rotate(-90)")
+        .attr("x", -plotHeight / 2)
+        .attr("y", -55)
+        .attr("text-anchor", "middle")
+        .attr("class", "axis-label")
+        .style("font-size", "14px")
+        .style("font-weight", "600")
+        .text("Republican Vote Share (%)");
+    
+    // Draw regression line
+    const lineData = [
+        { x: xExtent[0], y: regression.slope * xExtent[0] + regression.intercept },
+        { x: xExtent[1], y: regression.slope * xExtent[1] + regression.intercept }
+    ];
+    
+    g.append("line")
+        .attr("class", "regression-line")
+        .attr("x1", xScale(lineData[0].x))
+        .attr("y1", yScale(lineData[0].y))
+        .attr("x2", xScale(lineData[1].x))
+        .attr("y2", yScale(lineData[1].y));
+    
+    // Draw scatter points
+    g.selectAll(".regression-dot")
+        .data(regressionData)
+        .join("circle")
+        .attr("class", "regression-dot")
+        .attr("cx", d => xScale(d.x))
+        .attr("cy", d => yScale(d.y))
+        .attr("r", d => sizeScale(d.total))
+        .attr("fill", d => d.y > 50 ? "#d62728" : "#1f77b4")
+        .on("mouseover", function(event, d) {
+            d3.select(this).attr("opacity", 1).attr("stroke-width", 2);
+            
+            d3.select("#county-info").html(`
+                <strong>County:</strong> ${d.county}, ${d.state}<br>
+                <strong>${demographicLabels[selectedDemo]}:</strong> ${
+                    selectedDemo === 'median_household_income' 
+                        ? '$' + d.x.toLocaleString() 
+                        : d.x.toFixed(1) + '%'
+                }<br>
+                <strong>Republican Share:</strong> ${d.y.toFixed(1)}%<br>
+                <strong>Democratic Share:</strong> ${(100 - d.y).toFixed(1)}%<br>
+                <strong>Total Votes:</strong> ${d.total.toLocaleString()}<br>
+                <strong>Predicted Republican Share:</strong> ${(regression.slope * d.x + regression.intercept).toFixed(1)}%
+            `);
+        })
+        .on("mouseout", function() {
+            d3.select(this).attr("opacity", 0.6).attr("stroke-width", 1);
+        });
+    
+    // Update regression statistics
+    updateRegressionStats(regression, selectedDemo, regressionData.length);
+    
+    // Set up demographic selector listener
+    demographicSelect.onchange = () => {
+        createRegressionChart();
+    };
+}
+
+function updateRegressionStats(regression, demographic, n) {
+    const demographicLabels = {
+        'white': 'White Population %',
+        'black': 'Black Population %',
+        'hispanic': 'Hispanic Population %',
+        'asian': 'Asian Population %',
+        'native': 'Native American Population %',
+        'bachelors': "Bachelor's Degree or Higher %",
+        'median_household_income': 'Median Household Income'
+    };
+    
+    const statsDiv = document.getElementById('regression-stats');
+    const direction = regression.slope > 0 ? 'increases' : 'decreases';
+    const absSlope = Math.abs(regression.slope);
+    
+    let interpretation = '';
+    if (demographic === 'median_household_income') {
+        interpretation = `For every $1,000 increase in ${demographicLabels[demographic].toLowerCase()}, 
+            Republican vote share ${direction} by ${(absSlope * 1000).toFixed(2)} percentage points.`;
+    } else {
+        interpretation = `For every 1% increase in ${demographicLabels[demographic].toLowerCase()}, 
+            Republican vote share ${direction} by ${absSlope.toFixed(2)} percentage points.`;
+    }
+    
+    statsDiv.innerHTML = `
+        <h3>Regression Statistics</h3>
+        <p><strong>Model:</strong> Republican Share = ${regression.intercept.toFixed(2)} + ${regression.slope.toFixed(4)} × ${demographicLabels[demographic]}</p>
+        <p><strong>R² (Coefficient of Determination):</strong> ${regression.rSquared.toFixed(4)} 
+            (${(regression.rSquared * 100).toFixed(2)}% of variance explained)</p>
+        <p><strong>Sample Size:</strong> ${n.toLocaleString()} counties</p>
+        <p><strong>Interpretation:</strong> ${interpretation}</p>
+    `;
 }
