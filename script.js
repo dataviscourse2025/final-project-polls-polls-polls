@@ -1986,9 +1986,9 @@ function drawElectoralCartogram(svg) {
     const width = 960;
     const height = 600;
     const circleRadius = 7;
-    const cellSize = 70; // Space between grid positions
-    const offsetX = 50;
-    const offsetY = 40;
+    const cellSize = 75; // Space between grid positions
+    const offsetX = 30;
+    const offsetY = 50;
     
     console.log('Drawing electoral cartogram');
     
@@ -2111,6 +2111,9 @@ function drawElectoralCartogram(svg) {
                 .attr("x", 0)
                 .attr("y", 0)
                 .attr("dy", "0.35em")
+                .style("stroke", "#000")
+                .style("stroke-width", "3px")
+                .style("paint-order", "stroke")
                 .text(evCount);
         }
     });
@@ -2118,7 +2121,7 @@ function drawElectoralCartogram(svg) {
     // Add legend
     const legend = svg.append("g")
         .attr("class", "electoral-legend")
-        .attr("transform", `translate(${width - 150}, 20)`);
+        .attr("transform", `translate(${width - 180}, 40)`);
     
     legend.append("text")
         .attr("x", 0)
