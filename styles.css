@@ -64,6 +64,32 @@ header {
     margin: 0 auto;
 }
 
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.how-to-use-btn {
+    background-color: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.how-to-use-btn:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
 .dark-mode-toggle {
     background-color: rgba(255, 255, 255, 0.2);
     border: 2px solid rgba(255, 255, 255, 0.3);
@@ -659,6 +685,236 @@ footer {
     margin-top: 2rem;
     padding: 1rem;
     color: var(--text-secondary);
+}
+
+/* How to Use Page Styles */
+#guide-content {
+    background-color: var(--bg-secondary);
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px var(--shadow);
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.guide-section {
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.guide-section:last-child {
+    border-bottom: none;
+}
+
+.guide-section h2 {
+    color: var(--accent-color);
+    margin-bottom: 1rem;
+    font-size: 1.8rem;
+}
+
+.guide-subsection {
+    margin-top: 1.5rem;
+    margin-left: 1rem;
+}
+
+.guide-subsection h3 {
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+}
+
+.guide-section p {
+    margin-bottom: 1rem;
+    line-height: 1.8;
+}
+
+.guide-section ul {
+    margin-left: 2rem;
+    margin-bottom: 1rem;
+}
+
+.guide-section li {
+    margin-bottom: 0.5rem;
+    line-height: 1.8;
+}
+
+.guide-section strong {
+    color: var(--accent-color);
+    font-weight: 600;
+}
+
+.inline-link {
+    color: var(--accent-color);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.inline-link:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+.guide-footer {
+    text-align: center;
+    font-size: 1.2rem;
+    padding-top: 2rem;
+}
+
+.guide-footer p {
+    margin: 0;
+}
+
+.viz-type-detail {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background-color: var(--bg-tertiary);
+    border-radius: 8px;
+    border-left: 4px solid var(--accent-color);
+}
+
+.viz-type-detail h4 {
+    color: var(--accent-color);
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+}
+
+.viz-type-detail > p {
+    margin-bottom: 1rem;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+.pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.pros, .cons {
+    background-color: var(--bg-secondary);
+    padding: 1rem;
+    border-radius: 6px;
+}
+
+.pros strong {
+    color: #28a745;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.cons strong {
+    color: #dc3545;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.pros ul, .cons ul {
+    margin-left: 1.5rem;
+    margin-bottom: 0;
+}
+
+.pros li, .cons li {
+    margin-bottom: 0.3rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .pros-cons {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Video Demo Page Styles */
+#video-content {
+    background-color: var(--bg-secondary);
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px var(--shadow);
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.video-section {
+    text-align: center;
+}
+
+.video-section h2 {
+    color: var(--accent-color);
+    margin-bottom: 1rem;
+    font-size: 2rem;
+}
+
+.video-section > p {
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+}
+
+.video-container {
+    position: relative;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto 2rem;
+    padding-bottom: 56.25%; /* 16:9 aspect ratio */
+    height: 0;
+    overflow: hidden;
+    background-color: #000;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px var(--shadow);
+}
+
+.video-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.video-info {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background-color: var(--bg-tertiary);
+    border-radius: 8px;
+    border-left: 4px solid var(--accent-color);
+    text-align: left;
+}
+
+.video-info h3 {
+    color: var(--accent-color);
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.video-info ul {
+    margin-left: 2rem;
+}
+
+.video-info li {
+    margin-bottom: 0.75rem;
+    line-height: 1.8;
+    color: var(--text-primary);
+}
+
+.video-links {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background-color: var(--bg-tertiary);
+    border-radius: 8px;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.video-links p {
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.8;
 }
 
 /* Charts View Controls */

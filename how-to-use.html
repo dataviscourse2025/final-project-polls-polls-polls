@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Use - Polls Polls Polls</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1>How to Use Polls Polls Polls</h1>
+                    <p>A guide to exploring election data visualizations</p>
+                </div>
+                <div class="header-actions">
+                    <a href="video-demo.html" class="how-to-use-btn">📹 Video Demo</a>
+                    <a href="index.html" class="how-to-use-btn">Back to Visualizations</a>
+                </div>
+            </div>
+        </header>
+        
+        <main>
+            <section id="guide-content">
+                <div class="guide-section">
+                    <h2>🗺️ Overview</h2>
+                    <p>Our project is an interactive data visualization tool that allows you to explore U.S. presidential election results from 2000 to 2024, combined with demographic data to understand voting patterns across the country.</p>
+                </div>
+
+                <div class="guide-section">
+                    <h2>🕹️ Main Controls</h2>
+                    
+                    <div class="guide-subsection">
+                        <h3>View Selection</h3>
+                        <ul>
+                            <li><strong>County View:</strong> This view allows you to explore election results at the county level, providing insights into local voting patterns and demographics. In this view you also have access to demographic filtering, which allows you to intimately understand the factors influencing each locality.</li>
+                            <li><strong>State View:</strong> This view shows voting results at the state level. This is important since the electoral college results are determined at the state level.</li>
+                        </ul>
+                    </div>
+
+                    <div class="guide-subsection">
+                        <h3>Visualization Types</h3>
+                        
+                        <div class="viz-type-detail">
+                            <h4>Color Map</h4>
+                            <p>A traditional choropleth map where counties or states are colored based on which party won.</p>
+                            <div class="pros-cons">
+                                <div class="pros">
+                                    <strong>✅ Pros:</strong>
+                                    <ul>
+                                        <li>Intuitive and easy to understand at a glance</li>
+                                        <li>Shows geographic patterns clearly</li>
+                                        <li>Best for identifying regions and spatial clusters</li>
+                                        <li>Works well with demographic filters</li>
+                                    </ul>
+                                </div>
+                                <div class="cons">
+                                    <strong>❌ Cons:</strong>
+                                    <ul>
+                                        <li>Visual bias toward large geographic areas with small populations</li>
+                                        <li>Doesn't represent population density</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="viz-type-detail">
+                            <h4>Circle Map</h4>
+                            <p>Displays circles at county/state centroids sized by total vote count and colored by winner.</p>
+                            <div class="pros-cons">
+                                <div class="pros">
+                                    <strong>✅ Pros:</strong>
+                                    <ul>
+                                        <li>Accurately represents population/turnout through circle size</li>
+                                        <li>Reduces geographic area bias</li>
+                                        <li>Highlights high-population urban centers</li>
+                                        <li>Shows relative importance of different regions</li>
+                                    </ul>
+                                </div>
+                                <div class="cons">
+                                    <strong>❌ Cons:</strong>
+                                    <ul>
+                                        <li>Can be cluttered in dense urban areas</li>
+                                        <li>Harder to see overall geographic patterns</li>
+                                        <li>Obscures the amount of votes gained by the losing party in each region.</li>
+                                        <li>Visually biased towards party that performs better in high population hubs.</li>
+                                        <li>Circles may overlap in tight spaces</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="viz-type-detail">
+                            <h4>Shift Arrows</h4>
+                            <p>Shows how each county/state shifted between the current election and the previous one, with arrows pointing toward the party that gained ground.</p>
+                            <div class="pros-cons">
+                                <div class="pros">
+                                    <strong>✅ Pros:</strong>
+                                    <ul>
+                                        <li>Reveals voting trends and momentum over time</li>
+                                        <li>Identifies swing regions effectively</li>
+                                        <li>Arrow length shows magnitude of shift</li>
+                                        <li>Great for understanding electoral dynamics</li>
+                                    </ul>
+                                </div>
+                                <div class="cons">
+                                    <strong>❌ Cons:</strong>
+                                    <ul>
+                                        <li>Not available for 2000 (no previous data)</li>
+                                        <li>Can be visually busy with many arrows</li>
+                                        <li>Requires understanding of the baseline year</li>
+                                        <li>Small shifts may be hard to see</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="viz-type-detail">
+                            <h4>Electoral Votes</h4>
+                            <p>A cartogram displaying states as circles positioned in a grid, sized by electoral vote count.</p>
+                            <div class="pros-cons">
+                                <div class="pros">
+                                    <strong>✅ Pros:</strong>
+                                    <ul>
+                                        <li>Shows what actually matters for presidential elections</li>
+                                        <li>Equal visual weight for equal electoral power</li>
+                                        <li>Maintains rough geographic relationships</li>
+                                        <li>Clearly displays paths to 270 electoral votes</li>
+                                    </ul>
+                                </div>
+                                <div class="cons">
+                                    <strong>❌ Cons:</strong>
+                                    <ul>
+                                        <li>Only available in state view</li>
+                                        <li>Doesn't show county-level detail</li>
+                                        <li>Abstract layout may be unfamiliar</li>
+                                        <li>Loses precise geographic accuracy</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="guide-subsection">
+                        <h3>Year Slider</h3>
+                        <p>[Add description of how to use the year slider and what it does]</p>
+                    </div>
+                </div>
+
+                <div class="guide-section">
+                    <h2>🔍 Demographic Filters</h2>
+                    <p>[Add explanation of demographic filtering feature]</p>
+                    
+                    <div class="guide-subsection">
+                        <h3>Available Filters</h3>
+                        <ul>
+                            <li><strong>Racial Demographics:</strong> [Add details]</li>
+                            <li><strong>Education Level:</strong> [Add details]</li>
+                            <li><strong>Income:</strong> [Add details]</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="guide-section">
+                    <h2>📊 Additional Visualizations</h2>
+                    
+                    <div class="guide-subsection">
+                        <h3>Time Series</h3>
+                        <p>[Add description of the time series chart and how to interact with it]</p>
+                    </div>
+
+                    <div class="guide-subsection">
+                        <h3>Urban vs Rural</h3>
+                        <p>[Add description of the scatterplot and what insights it provides]</p>
+                    </div>
+
+                    <div class="guide-subsection">
+                        <h3>State Volatility</h3>
+                        <p>[Add description of the volatility chart]</p>
+                    </div>
+
+                    <div class="guide-subsection">
+                        <h3>Swing States</h3>
+                        <p>[Add description of swing states trends]</p>
+                    </div>
+
+                    <div class="guide-subsection">
+                        <h3>Demographic Regression</h3>
+                        <p>[Add description of regression analysis]</p>
+                    </div>
+                </div>
+
+                <div class="guide-section">
+                    <h2>💡 Tips & Best Practices</h2>
+                    <ul>
+                        <li>[Add tip 1]</li>
+                        <li>[Add tip 2]</li>
+                        <li>[Add tip 3]</li>
+                        <li>[Add tip 4]</li>
+                        <li>[Add tip 5]</li>
+                    </ul>
+                </div>
+
+                <div class="guide-section">
+                    <h2>🎨 Viewing Options</h2>
+                    
+                    <div class="guide-subsection">
+                        <h3>Tab View vs Dashboard View</h3>
+                        <p>[Add explanation of the two viewing modes]</p>
+                    </div>
+
+                    <div class="guide-subsection">
+                        <h3>Dark Mode</h3>
+                        <p>[Add explanation of dark mode toggle]</p>
+                    </div>
+                </div>
+
+                <div class="guide-section">
+                    <h2>📚 Data Sources</h2>
+                    <p>[Add information about where the data comes from and any relevant citations]</p>
+                </div>
+
+                <div class="guide-section">
+                    <h2>❓ FAQ</h2>
+                    
+                    <div class="guide-subsection">
+                        <h3>Q: [Add common question]</h3>
+                        <p>A: [Add answer]</p>
+                    </div>
+
+                    <div class="guide-subsection">
+                        <h3>Q: [Add common question]</h3>
+                        <p>A: [Add answer]</p>
+                    </div>
+
+                    <div class="guide-subsection">
+                        <h3>Q: [Add common question]</h3>
+                        <p>A: [Add answer]</p>
+                    </div>
+                </div>
+
+                <div class="guide-section guide-footer">
+                    <p><strong>Ready to explore?</strong> <a href="index.html" class="inline-link">Return to visualizations →</a></p>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>&copy; 2025 Polls Polls Polls</p>
+        </footer>
+    </div>
+</body>
+</html>
