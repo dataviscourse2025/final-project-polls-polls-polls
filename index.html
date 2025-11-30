@@ -11,8 +11,16 @@
 <body>
     <div class="container">
         <header>
-            <h1>Polls Polls Polls</h1>
-            <p>by Josh Greenbaum, Sohil Narra, and Aiden deBoer</p>
+            <div class="header-content">
+                <div>
+                    <h1>Polls Polls Polls</h1>
+                    <p>by Josh Greenbaum, Sohil Narra, and Aiden deBoer</p>
+                </div>
+                <button id="dark-mode-toggle" class="dark-mode-toggle" aria-label="Toggle dark mode">
+                    <span class="sun-icon">☀️</span>
+                    <span class="moon-icon">🌙</span>
+                </button>
+            </div>
         </header>
         
         <main>
@@ -73,24 +81,45 @@
                     <div id="map-container">
                         <svg id="us-map"></svg>
                     </div>
-                    <div id="time-series-container">
-                        <h2>National Popular Vote Over Time</h2>
-                        <svg id="time-series-chart"></svg>
+                    
+                    <!-- Charts View Toggle -->
+                    <div id="charts-view-controls">
+                        <h2>Additional Visualizations</h2>
+                        <div class="view-toggle">
+                            <button id="tab-view-btn" class="view-toggle-btn active">Tab View</button>
+                            <button id="grid-view-btn" class="view-toggle-btn">Dashboard View</button>
+                        </div>
                     </div>
-                    <div id="scatterplot-container">
-                        <h2>Urban vs Rural Voting Patterns</h2>
-                        <p class="chart-description">Counties sized by population, colored by winner</p>
-                        <svg id="scatterplot-chart"></svg>
+                    
+                    <!-- Tab Navigation -->
+                    <div id="tab-navigation" class="tab-navigation">
+                        <button class="tab-btn active" data-tab="time-series">Time Series</button>
+                        <button class="tab-btn" data-tab="scatterplot">Urban vs Rural</button>
+                        <button class="tab-btn" data-tab="volatility">State Volatility</button>
+                        <button class="tab-btn" data-tab="swing-states">Swing States</button>
                     </div>
-                    <div id="volatility-container">
-                        <h2>State Volatility: Which States Swing Most?</h2>
-                        <p class="chart-description">Average shift in vote share between elections (2000-2024)</p>
-                        <svg id="volatility-chart"></svg>
-                    </div>
-                    <div id="swing-states-container">
-                        <h2>Swing State Trends Over Time</h2>
-                        <p class="chart-description">Democratic margin in key battleground states</p>
-                        <svg id="swing-states-chart"></svg>
+                    
+                    <!-- Charts Container -->
+                    <div id="charts-container" class="charts-tab-view">
+                        <div id="time-series-container" class="chart-panel active">
+                            <h2>National Popular Vote Over Time</h2>
+                            <svg id="time-series-chart"></svg>
+                        </div>
+                        <div id="scatterplot-container" class="chart-panel">
+                            <h2>Urban vs Rural Voting Patterns</h2>
+                            <p class="chart-description">Counties sized by population, colored by winner</p>
+                            <svg id="scatterplot-chart"></svg>
+                        </div>
+                        <div id="volatility-container" class="chart-panel">
+                            <h2>State Volatility: Which States Swing Most?</h2>
+                            <p class="chart-description">Average shift in vote share between elections (2000-2024)</p>
+                            <svg id="volatility-chart"></svg>
+                        </div>
+                        <div id="swing-states-container" class="chart-panel">
+                            <h2>Swing State Trends Over Time</h2>
+                            <p class="chart-description">Democratic margin in key battleground states</p>
+                            <svg id="swing-states-chart"></svg>
+                        </div>
                     </div>
                 </div>
                 <aside id="info-panel">

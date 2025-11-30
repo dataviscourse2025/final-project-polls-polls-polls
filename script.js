@@ -108,6 +108,15 @@ async function init() {
     const demographicSelect = document.getElementById('demographic-select');
     const demographicSlider = document.getElementById('demographic-slider');
     const demographicSliderContainer = document.getElementById('demographic-slider-container');
+    
+    // Set up tab navigation
+    setupTabNavigation();
+    
+    // Set up view toggle (tab vs grid)
+    setupViewToggle();
+    
+    // Set up dark mode toggle
+    setupDarkMode();
     const demographicValue = document.getElementById('demographic-value');
     const filterUnit = document.getElementById('filter-unit');
     
@@ -2413,4 +2422,142 @@ function drawElectoralCartogram(svg) {
         .style("font-size", "11px")
         .style("fill", "#666")
         .text(`(270 to win)`);
+}
+
+// Tab Navigation Setup
+function setupTabNavigation() {
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const chartPanels = document.querySelectorAll('.chart-panel');
+    
+    tabButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            // Remove active class from all tabs and panels
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            chartPanels.forEach(panel => panel.classList.remove('active'));
+            
+            // Add active class to clicked tab
+            button.classList.add('active');
+            
+            // Show corresponding panel
+            const tabName = button.dataset.tab;
+            const activePanel = document.getElementById(`${tabName}-container`);
+            if (activePanel) {
+                activePanel.classList.add('active');
+            }
+        });
+    });
+}
+
+// View Toggle Setup (Tab vs Grid)
+function setupViewToggle() {
+    const tabViewBtn = document.getElementById('tab-view-btn');
+    const gridViewBtn = document.getElementById('grid-view-btn');
+    const chartsContainer = document.getElementById('charts-container');
+    const tabNavigation = document.querySelector('.tab-navigation');
+    
+    tabViewBtn.addEventListener('click', () => {
+        // Switch to tab view
+        tabViewBtn.classList.add('active');
+        gridViewBtn.classList.remove('active');
+        chartsContainer.classList.remove('charts-grid-view');
+        chartsContainer.classList.add('charts-tab-view');
+        tabNavigation.style.display = 'flex';
+        
+        // Remove click listeners from panels
+        document.querySelectorAll('.chart-panel').forEach(panel => {
+            panel.style.cursor = '';
+            panel.onclick = null;
+        });
+        
+        // Show only the active tab
+        const activeTab = document.querySelector('.tab-btn.active');
+        if (activeTab) {
+            const tabName = activeTab.dataset.tab;
+            document.querySelectorAll('.chart-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            const activePanel = document.getElementById(`${tabName}-container`);
+            if (activePanel) {
+                activePanel.classList.add('active');
+            }
+        }
+    });
+    
+    gridViewBtn.addEventListener('click', () => {
+        // Switch to grid view
+        gridViewBtn.classList.add('active');
+        tabViewBtn.classList.remove('active');
+        chartsContainer.classList.remove('charts-tab-view');
+        chartsContainer.classList.add('charts-grid-view');
+        tabNavigation.style.display = 'none';
+        
+        // Show all panels
+        document.querySelectorAll('.chart-panel').forEach(panel => {
+            panel.classList.add('active');
+        });
+        
+        // Add click listeners to switch to tab view
+        setupGridPanelClicks();
+        
+        // Need to resize charts for grid view
+        setTimeout(() => {
+            resizeChartsForGridView();
+        }, 100);
+    });
+}
+
+// Setup click handlers for grid panels to expand to tab view
+function setupGridPanelClicks() {
+    const panels = document.querySelectorAll('.chart-panel');
+    const tabViewBtn = document.getElementById('tab-view-btn');
+    
+    panels.forEach(panel => {
+        panel.onclick = () => {
+            // Get the panel ID and extract tab name
+            const panelId = panel.id;
+            const tabName = panelId.replace('-container', '');
+            
+            // Switch to tab view
+            tabViewBtn.click();
+            
+            // Activate the corresponding tab
+            setTimeout(() => {
+                const tabBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+                if (tabBtn) {
+                    tabBtn.click();
+                }
+            }, 50);
+        };
+    });
+}
+
+// Dark Mode Setup
+function setupDarkMode() {
+    const darkModeToggle = document.getElementById('dark-mode-toggle');
+    
+    // Check for saved preference or default to light mode
+    const currentMode = localStorage.getItem('darkMode');
+    if (currentMode === 'enabled') {
+        document.body.classList.add('dark-mode');
+    }
+    
+    darkModeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        
+        // Save preference
+        if (document.body.classList.contains('dark-mode')) {
+            localStorage.setItem('darkMode', 'enabled');
+        } else {
+            localStorage.setItem('darkMode', 'disabled');
+        }
+    });
+}
+
+// Resize charts when switching to grid view
+function resizeChartsForGridView() {
+    // Re-render charts to fit in grid
+    createTimeSeriesChart();
+    createScatterplot();
+    createVolatilityChart();
+    createSwingStatesChart();
 }
