@@ -13,6 +13,9 @@ let currentYear = 2024;
 let currentVizType = 'choropleth'; // 'choropleth', 'circles', 'shift', or 'electoral'
 let usTopoJSON = null;
 let nationalData = {}; // Store national vote totals by year
+let demographicData = {}; // Store county demographic data
+let currentDemographicFilter = 'none'; // Current demographic filter type
+let currentDemographicThreshold = 0; // Minimum percentage threshold
 
 // Electoral votes by state (as of 2020-2030 based on 2020 census)
 const electoralVotes = {
@@ -55,6 +58,7 @@ async function init() {
     
     // Load election data first, then create the map
     await loadElectionData();
+    await loadDemographicData();
     await createUSMap();
     createTimeSeriesChart();
     createScatterplot();
@@ -99,6 +103,51 @@ async function init() {
             updateScatterplot();
         });
     });
+    
+    // Set up demographic filter listeners
+    const demographicSelect = document.getElementById('demographic-select');
+    const demographicSlider = document.getElementById('demographic-slider');
+    const demographicSliderContainer = document.getElementById('demographic-slider-container');
+    const demographicValue = document.getElementById('demographic-value');
+    const filterUnit = document.getElementById('filter-unit');
+    
+    demographicSelect.addEventListener('change', (e) => {
+        currentDemographicFilter = e.target.value;
+        if (currentDemographicFilter === 'none') {
+            demographicSliderContainer.style.display = 'none';
+        } else {
+            demographicSliderContainer.style.display = 'block';
+            
+            // Adjust slider range and display based on filter type
+            if (currentDemographicFilter === 'income') {
+                demographicSlider.min = 0;
+                demographicSlider.max = 150000;
+                demographicSlider.step = 5000;
+                demographicSlider.value = 0;
+                filterUnit.textContent = '';
+                demographicValue.textContent = '$0';
+            } else {
+                demographicSlider.min = 0;
+                demographicSlider.max = 100;
+                demographicSlider.step = 5;
+                demographicSlider.value = 0;
+                filterUnit.textContent = '%';
+                demographicValue.textContent = '0';
+            }
+            currentDemographicThreshold = 0;
+        }
+        updateMapView();
+    });
+    
+    demographicSlider.addEventListener('input', (e) => {
+        currentDemographicThreshold = parseInt(e.target.value);
+        if (currentDemographicFilter === 'income') {
+            demographicValue.textContent = '$' + currentDemographicThreshold.toLocaleString();
+        } else {
+            demographicValue.textContent = currentDemographicThreshold;
+        }
+        updateMapView();
+    });
 }
 
 async function loadElectionData() {
@@ -126,6 +175,38 @@ async function loadElectionData() {
         
     } catch (error) {
         console.error('Error loading election data:', error);
+    }
+}
+
+async function loadDemographicData() {
+    try {
+        // Load the demographic CSV file
+        const data = await d3.csv('data/county_complete.csv');
+        console.log('Demographic data loaded:', data.length, 'rows');
+        
+        // Store demographic data by FIPS code
+        data.forEach(row => {
+            // Pad FIPS code to 5 digits with leading zeros to match election data format
+            const fips = row.fips.padStart(5, '0');
+            
+            // Parse demographic percentages (using 2010 data as it's most complete)
+            demographicData[fips] = {
+                white: parseFloat(row.white_2010) || 0,
+                black: parseFloat(row.black_2010) || 0,
+                hispanic: parseFloat(row.hispanic_2010) || 0,
+                asian: parseFloat(row.asian_2010) || 0,
+                native: parseFloat(row.native_2010) || 0,
+                bachelors: parseFloat(row.bachelors_2010) || 0,
+                median_household_income: parseFloat(row.median_household_income_2010) || 0,
+                county_name: row.name,
+                state: row.state
+            };
+        });
+        
+        console.log('Demographic data loaded for', Object.keys(demographicData).length, 'counties');
+        
+    } catch (error) {
+        console.error('Error loading demographic data:', error);
     }
 }
 
@@ -450,6 +531,48 @@ function updateMapView() {
     console.log(`Map view updated to: ${currentView}, viz type: ${currentVizType}`);
 }
 
+// Helper function to check if a county passes the demographic filter
+function countyPassesDemographicFilter(fips) {
+    // If no filter is active, all counties pass
+    if (currentDemographicFilter === 'none') {
+        return true;
+    }
+    
+    // Get demographic data for this county
+    const demo = demographicData[fips];
+    if (!demo) {
+        return false; // If we don't have demographic data, hide the county
+    }
+    
+    // Check if the selected demographic meets the threshold
+    let value = 0;
+    switch (currentDemographicFilter) {
+        case 'white':
+            value = demo.white;
+            break;
+        case 'black':
+            value = demo.black;
+            break;
+        case 'hispanic':
+            value = demo.hispanic;
+            break;
+        case 'asian':
+            value = demo.asian;
+            break;
+        case 'native':
+            value = demo.native;
+            break;
+        case 'bachelors':
+            value = demo.bachelors;
+            break;
+        case 'income':
+            value = demo.median_household_income;
+            break;
+    }
+    
+    return value >= currentDemographicThreshold;
+}
+
 function drawChoroplethMap(svg, path) {
     if (currentView === 'county') {
         // Draw county view
@@ -463,13 +586,21 @@ function drawChoroplethMap(svg, path) {
             .attr("class", "county")
             .attr("d", path)
             .attr("data-fips", d => d.id)
-            .attr("fill", d => getCountyColor(d.id))
+            .attr("fill", d => {
+                // Check if county passes demographic filter
+                if (!countyPassesDemographicFilter(d.id)) {
+                    return "#e0e0e0"; // Gray out filtered counties
+                }
+                return getCountyColor(d.id);
+            })
+            .attr("opacity", d => countyPassesDemographicFilter(d.id) ? 1 : 0.3)
             .attr("stroke", "#fff")
             .attr("stroke-width", 0.5)
             .on("mouseover", function(event, d) {
                 const fips = d.id;
                 const countyName = d.properties.name || "Unknown County";
                 const data = electionData[fips];
+                const demo = demographicData[fips];
                 
                 let infoHTML = `<strong>County:</strong> ${countyName}<br><strong>FIPS Code:</strong> ${fips}`;
                 
@@ -482,7 +613,20 @@ function drawChoroplethMap(svg, path) {
                     infoHTML += `<br><strong>Republican:</strong> ${data.republican.toLocaleString()} (${repPct}%)`;
                     infoHTML += `<br><strong>Democrat:</strong> ${data.democrat.toLocaleString()} (${demPct}%)`;
                 } else {
-                    infoHTML += `<br><em>No data available</em>`;
+                    infoHTML += `<br><em>No election data available</em>`;
+                }
+                
+                // Add demographic information
+                if (demo) {
+                    infoHTML += `<br><br><strong>Demographics (2010):</strong>`;
+                    infoHTML += `<br>White: ${demo.white.toFixed(1)}%`;
+                    infoHTML += `<br>Black: ${demo.black.toFixed(1)}%`;
+                    infoHTML += `<br>Hispanic: ${demo.hispanic.toFixed(1)}%`;
+                    infoHTML += `<br>Asian: ${demo.asian.toFixed(1)}%`;
+                    infoHTML += `<br>Native American: ${demo.native.toFixed(1)}%`;
+                    infoHTML += `<br><br><strong>Education & Income:</strong>`;
+                    infoHTML += `<br>Bachelor's+: ${demo.bachelors.toFixed(1)}%`;
+                    infoHTML += `<br>Median Income: $${demo.median_household_income.toLocaleString()}`;
                 }
                 
                 d3.select("#county-info").html(infoHTML);
@@ -592,6 +736,11 @@ function drawCircleMap(svg, path) {
                 const data = electionData[fips];
                 const centroid = path.centroid(feature);
                 
+                // Apply demographic filter
+                if (!countyPassesDemographicFilter(fips)) {
+                    return null;
+                }
+                
                 if (data && centroid[0] && centroid[1]) {
                     return {
                         fips: fips,
@@ -617,6 +766,7 @@ function drawCircleMap(svg, path) {
             .attr("opacity", 0.8)
             .on("mouseover", function(event, d) {
                 const data = d.data;
+                const demo = demographicData[d.fips];
                 const winner = data.republican > data.democrat ? 'Republican' : 'Democrat';
                 const repPct = ((data.republican / data.total) * 100).toFixed(1);
                 const demPct = ((data.democrat / data.total) * 100).toFixed(1);
@@ -629,6 +779,19 @@ function drawCircleMap(svg, path) {
                 infoHTML += `<br><strong>Total Votes:</strong> ${data.total.toLocaleString()}`;
                 infoHTML += `<br><strong>Republican:</strong> ${data.republican.toLocaleString()} (${repPct}%)`;
                 infoHTML += `<br><strong>Democrat:</strong> ${data.democrat.toLocaleString()} (${demPct}%)`;
+                
+                // Add demographic information
+                if (demo) {
+                    infoHTML += `<br><br><strong>Demographics (2010):</strong>`;
+                    infoHTML += `<br>White: ${demo.white.toFixed(1)}%`;
+                    infoHTML += `<br>Black: ${demo.black.toFixed(1)}%`;
+                    infoHTML += `<br>Hispanic: ${demo.hispanic.toFixed(1)}%`;
+                    infoHTML += `<br>Asian: ${demo.asian.toFixed(1)}%`;
+                    infoHTML += `<br>Native American: ${demo.native.toFixed(1)}%`;
+                    infoHTML += `<br><br><strong>Education & Income:</strong>`;
+                    infoHTML += `<br>Bachelor's+: ${demo.bachelors.toFixed(1)}%`;
+                    infoHTML += `<br>Median Income: $${demo.median_household_income.toLocaleString()}`;
+                }
                 
                 d3.select("#county-info").html(infoHTML);
                 d3.select(this).attr("stroke-width", 2.5).attr("opacity", 1);
@@ -762,6 +925,11 @@ function drawShiftMap(svg, path) {
                 const currentData = electionData[fips];
                 const previousData = previousElectionData[fips];
                 const centroid = path.centroid(feature);
+                
+                // Apply demographic filter
+                if (!countyPassesDemographicFilter(fips)) {
+                    return null;
+                }
                 
                 if (currentData && previousData && centroid[0] && centroid[1]) {
                     const currentMargin = ((currentData.democrat - currentData.republican) / currentData.total) * 100;

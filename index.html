@@ -50,6 +50,25 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="control-group demographic-filter">
+                            <label for="demographic-select">Demographic Filter:</label>
+                            <select id="demographic-select">
+                                <option value="none">No Filter</option>
+                                <option value="white">White Population %</option>
+                                <option value="black">Black Population %</option>
+                                <option value="hispanic">Hispanic Population %</option>
+                                <option value="asian">Asian Population %</option>
+                                <option value="native">Native American Population %</option>
+                                <option value="bachelors">Bachelor's Degree or Higher %</option>
+                                <option value="income">Median Household Income</option>
+                            </select>
+                            <div id="demographic-slider-container" style="display: none;">
+                                <label for="demographic-slider">
+                                    Minimum <span id="filter-type">%</span>: <span id="demographic-value">0</span><span id="filter-unit">%</span>
+                                </label>
+                                <input type="range" id="demographic-slider" min="0" max="100" step="5" value="0">
+                            </div>
+                        </div>
                     </div>
                     <div id="map-container">
                         <svg id="us-map"></svg>
