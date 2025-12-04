@@ -496,7 +496,193 @@ function updateMapView() {
         applyZoomTransform(svg, path);
     }
     
+    // Update the legend
+    updateLegend();
+    
     console.log(`Map view updated to: ${currentView}, viz type: ${currentVizType}, zoomed: ${currentZoomedState || 'none'}`);
+}
+
+// Update the map legend based on current visualization type
+function updateLegend() {
+    const legend = d3.select("#map-legend");
+    legend.html(""); // Clear existing content
+    
+    if (currentVizType === 'choropleth') {
+        // Color map legend
+        legend.append("h4").text("Color Map");
+        
+        // Republican gradient
+        const repItem = legend.append("div").attr("class", "legend-gradient");
+        repItem.append("div")
+            .attr("class", "gradient-bar")
+            .style("background", "linear-gradient(to right, rgb(254, 224, 210), rgb(222, 45, 38))");
+        repItem.append("span").attr("class", "legend-text").text("Republican");
+        
+        // Democrat gradient
+        const demItem = legend.append("div").attr("class", "legend-gradient");
+        demItem.append("div")
+            .attr("class", "gradient-bar")
+            .style("background", "linear-gradient(to right, rgb(222, 235, 247), rgb(49, 130, 189))");
+        demItem.append("span").attr("class", "legend-text").text("Democrat");
+        
+        // Intensity note
+        legend.append("div")
+            .attr("class", "legend-text")
+            .style("margin-top", "8px")
+            .style("font-size", "11px")
+            .style("font-style", "italic")
+            .text("Darker = Larger margin");
+            
+    } else if (currentVizType === 'circles') {
+        // Circle map legend
+        legend.append("h4").text("Circle Map");
+        
+        legend.append("div")
+            .attr("class", "legend-text")
+            .style("margin-bottom", "10px")
+            .text("Circle size = Total votes");
+        
+        // Red circle for Republican
+        const repItem = legend.append("div").attr("class", "legend-item");
+        repItem.append("div")
+            .attr("class", "legend-circle")
+            .style("width", "16px")
+            .style("height", "16px")
+            .style("background-color", "#d62728");
+        repItem.append("span").attr("class", "legend-text").text("Republican winner");
+        
+        // Blue circle for Democrat
+        const demItem = legend.append("div").attr("class", "legend-item");
+        demItem.append("div")
+            .attr("class", "legend-circle")
+            .style("width", "16px")
+            .style("height", "16px")
+            .style("background-color", "#1f77b4");
+        demItem.append("span").attr("class", "legend-text").text("Democrat winner");
+        
+    } else if (currentVizType === 'shift') {
+        // Shift arrows legend
+        legend.append("h4").text("Shift Arrows");
+        
+        legend.append("div")
+            .attr("class", "legend-text")
+            .style("margin-bottom", "10px")
+            .text("Shows change from previous election");
+        
+        // Blue arrow for Democrat shift (pointing left)
+        const demItem = legend.append("div").attr("class", "legend-item");
+        const demSvg = demItem.append("svg")
+            .attr("width", "30")
+            .attr("height", "10")
+            .style("flex-shrink", "0");
+        // Add marker definition first
+        const demDefs = demSvg.append("defs");
+        demDefs.append("marker")
+            .attr("id", "legend-arrow-blue")
+            .attr("viewBox", "0 0 10 10")
+            .attr("refX", 5)
+            .attr("refY", 5)
+            .attr("markerWidth", 6)
+            .attr("markerHeight", 6)
+            .attr("orient", "auto")
+            .append("path")
+            .attr("d", "M 10 0 L 0 5 L 10 10 z")
+            .attr("fill", "#1f77b4");
+        // Then add line
+        demSvg.append("line")
+            .attr("x1", 25)
+            .attr("y1", 5)
+            .attr("x2", 5)
+            .attr("y2", 5)
+            .attr("stroke", "#1f77b4")
+            .attr("stroke-width", 2)
+            .attr("marker-start", "url(#legend-arrow-blue)");
+        demItem.append("span").attr("class", "legend-text").text("← Shift toward Democrat");
+        
+        // Red arrow for Republican shift (pointing right)
+        const repItem = legend.append("div").attr("class", "legend-item");
+        const repSvg = repItem.append("svg")
+            .attr("width", "30")
+            .attr("height", "10")
+            .style("flex-shrink", "0");
+        repSvg.append("line")
+            .attr("x1", 0)
+            .attr("y1", 5)
+            .attr("x2", 30)
+            .attr("y2", 5)
+            .attr("stroke", "#d62728")
+            .attr("stroke-width", 2)
+            .attr("marker-end", "url(#legend-arrow-red)");
+        // Add marker definition
+        const repDefs = repSvg.append("defs");
+        repDefs.append("marker")
+            .attr("id", "legend-arrow-red")
+            .attr("viewBox", "0 0 10 10")
+            .attr("refX", 10)
+            .attr("refY", 5)
+            .attr("markerWidth", 6)
+            .attr("markerHeight", 6)
+            .attr("orient", "auto")
+            .append("path")
+            .attr("d", "M 0 0 L 10 5 L 0 10 z")
+            .attr("fill", "#d62728");
+        repItem.append("span").attr("class", "legend-text").text("Shift toward Republican →");
+        
+        // Length note
+        legend.append("div")
+            .attr("class", "legend-text")
+            .style("margin-top", "8px")
+            .style("font-size", "11px")
+            .style("font-style", "italic")
+            .text("Longer arrow = Larger shift");
+            
+    } else if (currentVizType === 'electoral') {
+        // Electoral votes legend
+        legend.append("h4").text("Electoral Votes");
+        
+        legend.append("div")
+            .attr("class", "legend-text")
+            .style("margin-bottom", "10px")
+            .text("Each circle = 1 electoral vote");
+        
+        // Red for Republican
+        const repItem = legend.append("div").attr("class", "legend-item");
+        repItem.append("div")
+            .attr("class", "legend-color")
+            .style("background-color", "#d62728");
+        repItem.append("span").attr("class", "legend-text").text("Republican");
+        
+        // Blue for Democrat
+        const demItem = legend.append("div").attr("class", "legend-item");
+        demItem.append("div")
+            .attr("class", "legend-color")
+            .style("background-color", "#1f77b4");
+        demItem.append("span").attr("class", "legend-text").text("Democrat");
+        
+        // Winner note
+        const winnerCount = legend.append("div")
+            .attr("class", "legend-text")
+            .style("margin-top", "10px")
+            .style("font-size", "11px")
+            .style("font-weight", "600");
+        
+        // Calculate electoral vote counts if data is available
+        if (Object.keys(stateData).length > 0) {
+            let repVotes = 0;
+            let demVotes = 0;
+            
+            for (const [stateAbbr, data] of Object.entries(stateData)) {
+                const votes = electoralVotes[stateAbbr] || 0;
+                if (data.republican > data.democrat) {
+                    repVotes += votes;
+                } else {
+                    demVotes += votes;
+                }
+            }
+            
+            winnerCount.html(`<span style="color: #d62728">${repVotes}</span> vs <span style="color: #1f77b4">${demVotes}</span> (270 to win)`);
+        }
+    }
 }
 
 // Apply viewBox zoom transformation to focus on a state
