@@ -16,6 +16,8 @@ let nationalData = {}; // Store national vote totals by year
 let demographicData = {}; // Store county demographic data
 let currentDemographicFilter = 'none'; // Current demographic filter type
 let currentDemographicThreshold = 0; // Minimum percentage threshold
+let currentZoomedState = null; // Track which state is zoomed in (null = full US view)
+let zoom = null; // D3 zoom behavior
 
 // Electoral votes by state (as of 2020-2030 based on 2020 census)
 const electoralVotes = {
@@ -158,6 +160,9 @@ async function init() {
         }
         updateMapView();
     });
+    
+    // Set up reset zoom button listener
+    document.getElementById('reset-zoom-btn').addEventListener('click', resetZoom);
 }
 
 async function loadElectionData() {
@@ -428,6 +433,9 @@ async function createUSMap() {
         .attr("width", "100%")
         .attr("height", "100%");
     
+    // Remove any old click handlers
+    svg.on("click", null);
+    
     // Clear any existing content
     svg.selectAll("*").remove();
     
@@ -439,84 +447,12 @@ async function createUSMap() {
         console.log('US data loaded successfully');
         console.log('Data structure:', usTopoJSON);
         
-        // The data is already in Albers USA projection, so we don't need to project it
-        const path = d3.geoPath();
-        
-        // Convert TopoJSON to GeoJSON features
+        // Convert TopoJSON to GeoJSON features for verification
         const counties = topojson.feature(usTopoJSON, usTopoJSON.objects.counties);
-        const states = topojson.feature(usTopoJSON, usTopoJSON.objects.states);
-        
         console.log('Counties features:', counties.features.length);
         
-        // Draw counties
-        svg.append("g")
-            .attr("class", "counties")
-            .selectAll("path")
-            .data(counties.features)
-            .join("path")
-            .attr("class", "county")
-            .attr("d", path)
-            .attr("data-fips", d => d.id) // FIPS code is stored in the id field
-            .attr("fill", d => getCountyColor(d.id))
-            .attr("stroke", "#fff")
-            .attr("stroke-width", 0.5)
-            .on("mouseover", function(event, d) {
-                const fips = d.id;
-                const countyName = d.properties.name || "Unknown County";
-                const data = electionData[fips];
-                
-                // Update info panel
-                let infoHTML = `<strong>Year:</strong> ${currentYear}<br><strong>County:</strong> ${countyName}<br><strong>FIPS Code:</strong> ${fips}`;
-                
-                if (data) {
-                    const winner = data.republican > data.democrat ? 'Republican' : 'Democrat';
-                    const repPct = ((data.republican / data.total) * 100).toFixed(1);
-                    const demPct = ((data.democrat / data.total) * 100).toFixed(1);
-                    
-                    infoHTML += `<br><strong>Winner:</strong> ${winner}`;
-                    infoHTML += `<br><strong>Republican:</strong> ${data.republican.toLocaleString()} (${repPct}%)`;
-                    infoHTML += `<br><strong>Democrat:</strong> ${data.democrat.toLocaleString()} (${demPct}%)`;
-                } else {
-                    infoHTML += `<br><em>No data available for ${currentYear}</em>`;
-                }
-                
-                d3.select("#county-info").html(infoHTML);
-                
-                // Highlight county with border
-                d3.select(this)
-                    .attr("stroke", "#000")
-                    .attr("stroke-width", 2);
-            })
-            .on("mouseout", function(event, d) {
-                // Reset county border
-                d3.select(this)
-                    .attr("stroke", "#fff")
-                    .attr("stroke-width", 0.5);
-            })
-            .on("click", function(event, d) {
-                const fips = d.id;
-                const countyName = d.properties.name || "Unknown County";
-                const data = electionData[fips];
-                console.log(`Clicked county: ${countyName}, FIPS: ${fips}`, data);
-            });
-        
-        // Draw state boundaries on top
-        svg.append("path")
-            .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a !== b))
-            .attr("class", "state-boundary")
-            .attr("d", path);
-        
-        // Draw outer borders (coastlines and international borders)
-        svg.append("path")
-            .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a === b))
-            .attr("class", "outer-boundary")
-            .attr("d", path)
-            .attr("fill", "none")
-            .attr("stroke", "#333")
-            .attr("stroke-width", 2)
-            .attr("stroke-linejoin", "round")
-            .attr("stroke-linecap", "round")
-            .attr("pointer-events", "none");
+        // Now call updateMapView to draw the initial map with proper event handlers
+        updateMapView();
         
         console.log('Map rendered successfully');
         
@@ -531,11 +467,14 @@ function updateMapView() {
     if (!usTopoJSON) return;
     
     const svg = d3.select("#us-map");
+    
+    // Always use standard path - no custom projection scaling
     const path = d3.geoPath();
     
     // Clear existing map
     svg.selectAll("*").remove();
     
+    // If zoomed, we'll handle it with viewBox transformation after rendering
     if (currentVizType === 'choropleth') {
         // Draw choropleth (color) map
         drawChoroplethMap(svg, path);
@@ -550,7 +489,32 @@ function updateMapView() {
         drawElectoralCartogram(svg);
     }
     
-    console.log(`Map view updated to: ${currentView}, viz type: ${currentVizType}`);
+    // Apply zoom transformation if needed
+    if (currentZoomedState && currentVizType !== 'electoral') {
+        applyZoomTransform(svg, path);
+    }
+    
+    console.log(`Map view updated to: ${currentView}, viz type: ${currentVizType}, zoomed: ${currentZoomedState || 'none'}`);
+}
+
+// Apply viewBox zoom transformation to focus on a state
+function applyZoomTransform(svg, path) {
+    const counties = topojson.feature(usTopoJSON, usTopoJSON.objects.counties);
+    const stateCounties = counties.features.filter(d => d.id.substring(0, 2) === currentZoomedState);
+    
+    if (stateCounties.length === 0) return;
+    
+    // Calculate bounding box of the state
+    const bounds = path.bounds({type: "FeatureCollection", features: stateCounties});
+    const [[x0, y0], [x1, y1]] = bounds;
+    
+    // Add padding
+    const padding = 20;
+    const width = x1 - x0;
+    const height = y1 - y0;
+    
+    // Set viewBox to focus on the state
+    svg.attr("viewBox", `${x0 - padding} ${y0 - padding} ${width + padding * 2} ${height + padding * 2}`);
 }
 
 // Helper function to check if a county passes the demographic filter
@@ -595,15 +559,76 @@ function countyPassesDemographicFilter(fips) {
     return value >= currentDemographicThreshold;
 }
 
+// Helper function to get state FIPS code from county FIPS code
+function getStateFipsFromCounty(countyFips) {
+    return countyFips.substring(0, 2);
+}
+
+// Helper function to get state abbreviation from state FIPS code
+function getStateAbbrFromFips(stateFips) {
+    const stateFipsToAbbr = {
+        '01': 'AL', '02': 'AK', '04': 'AZ', '05': 'AR', '06': 'CA', '08': 'CO', '09': 'CT', '10': 'DE',
+        '11': 'DC', '12': 'FL', '13': 'GA', '15': 'HI', '16': 'ID', '17': 'IL', '18': 'IN', '19': 'IA',
+        '20': 'KS', '21': 'KY', '22': 'LA', '23': 'ME', '24': 'MD', '25': 'MA', '26': 'MI', '27': 'MN',
+        '28': 'MS', '29': 'MO', '30': 'MT', '31': 'NE', '32': 'NV', '33': 'NH', '34': 'NJ', '35': 'NM',
+        '36': 'NY', '37': 'NC', '38': 'ND', '39': 'OH', '40': 'OK', '41': 'OR', '42': 'PA', '44': 'RI',
+        '45': 'SC', '46': 'SD', '47': 'TN', '48': 'TX', '49': 'UT', '50': 'VT', '51': 'VA', '53': 'WA',
+        '54': 'WV', '55': 'WI', '56': 'WY'
+    };
+    return stateFipsToAbbr[stateFips] || null;
+}
+
+// Zoom to a specific state
+function zoomToState(stateFips, stateAbbr) {
+    currentZoomedState = stateFips;
+    
+    // Show the reset button
+    d3.select("#reset-zoom-btn").style("display", "block");
+    
+    // Update info display
+    d3.select("#county-info").html(`<strong>Viewing:</strong> ${stateAbbr || 'State'}<br><em>Click on a county for details</em>`);
+    
+    // Re-render the map with the zoom
+    updateMapView();
+    
+    console.log(`Zoomed to state: ${stateFips} (${stateAbbr})`);
+}
+
+// Reset zoom to show full US map
+function resetZoom() {
+    currentZoomedState = null;
+    
+    // Hide the reset button
+    d3.select("#reset-zoom-btn").style("display", "none");
+    
+    // Reset SVG viewBox to default
+    d3.select("#us-map").attr("viewBox", "0 0 960 600");
+    
+    // Clear info display
+    d3.select("#county-info").html("<em>Hover over a county or state to see details</em>");
+    
+    // Re-render the map
+    updateMapView();
+    
+    console.log("Zoom reset to full US view");
+}
+
 function drawChoroplethMap(svg, path) {
+    console.log("===== drawChoroplethMap called =====", "currentView:", currentView, "currentZoomedState:", currentZoomedState);
+    
     if (currentView === 'county') {
         // Draw county view
         const counties = topojson.feature(usTopoJSON, usTopoJSON.objects.counties);
         
+        // Filter counties if zoomed to a specific state
+        const countiesToRender = currentZoomedState 
+            ? counties.features.filter(d => d.id.substring(0, 2) === currentZoomedState)
+            : counties.features;
+        
         svg.append("g")
             .attr("class", "counties")
             .selectAll("path")
-            .data(counties.features)
+            .data(countiesToRender)
             .join("path")
             .attr("class", "county")
             .attr("d", path)
@@ -618,6 +643,7 @@ function drawChoroplethMap(svg, path) {
             .attr("opacity", d => countyPassesDemographicFilter(d.id) ? 1 : 0.3)
             .attr("stroke", "#fff")
             .attr("stroke-width", 0.5)
+            .style("cursor", "pointer")
             .on("mouseover", function(event, d) {
                 const fips = d.id;
                 const countyName = d.properties.name || "Unknown County";
@@ -658,29 +684,60 @@ function drawChoroplethMap(svg, path) {
                 d3.select(this).attr("stroke", "#fff").attr("stroke-width", 0.5);
             })
             .on("click", function(event, d) {
+                event.stopPropagation();
                 const fips = d.id;
-                const data = electionData[fips];
-                console.log(`Clicked county FIPS: ${fips}`, data);
+                const stateFips = getStateFipsFromCounty(fips);
+                const stateAbbr = getStateAbbrFromFips(stateFips);
+                
+                console.log(`County clicked in choropleth: ${fips}, State: ${stateFips} (${stateAbbr})`);
+                
+                // If not zoomed, zoom to the state
+                if (!currentZoomedState) {
+                    zoomToState(stateFips, stateAbbr);
+                } else {
+                    console.log("Already zoomed, ignoring click");
+                }
             });
         
         // Draw state boundaries
-        svg.append("path")
-            .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a !== b))
-            .attr("class", "state-boundary")
-            .attr("d", path);
+        if (currentZoomedState) {
+            // When zoomed, only draw the boundary of the zoomed state
+            const states = topojson.feature(usTopoJSON, usTopoJSON.objects.states);
+            const zoomedStateFeature = states.features.find(d => d.id === currentZoomedState);
+            if (zoomedStateFeature) {
+                svg.append("path")
+                    .datum(zoomedStateFeature)
+                    .attr("class", "state-boundary")
+                    .attr("d", path)
+                    .attr("fill", "none")
+                    .attr("stroke", "#333")
+                    .attr("stroke-width", 2)
+                    .attr("pointer-events", "none");
+            }
+        } else {
+            // When not zoomed, draw all state boundaries
+            svg.append("path")
+                .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a !== b))
+                .attr("class", "state-boundary")
+                .attr("d", path)
+                .attr("pointer-events", "none");
+        }
         
-        // Draw outer borders (coastlines)
-        svg.append("path")
-            .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a === b))
-            .attr("class", "outer-boundary")
-            .attr("d", path)
-            .attr("fill", "none")
-            .attr("stroke", "#333")
-            .attr("stroke-width", 2)
-            .attr("pointer-events", "none");
+        // Draw outer borders (coastlines) - only when not zoomed
+        if (!currentZoomedState) {
+            svg.append("path")
+                .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a === b))
+                .attr("class", "outer-boundary")
+                .attr("d", path)
+                .attr("fill", "none")
+                .attr("stroke", "#333")
+                .attr("stroke-width", 2)
+                .attr("pointer-events", "none");
+        }
             
     } else {
         // Draw state view
+        console.log("===== Drawing STATE view in choropleth =====");
         const states = topojson.feature(usTopoJSON, usTopoJSON.objects.states);
         
         // Create a mapping of state FIPS to state abbreviation
@@ -709,6 +766,7 @@ function drawChoroplethMap(svg, path) {
             })
             .attr("stroke", "#333")
             .attr("stroke-width", 1.5)
+            .style("cursor", "pointer")
             .on("mouseover", function(event, d) {
                 const stateAbbr = stateFipsToAbbr[d.id];
                 const data = stateData[stateAbbr];
@@ -735,9 +793,16 @@ function drawChoroplethMap(svg, path) {
                 d3.select(this).attr("stroke", "#333").attr("stroke-width", 1.5);
             })
             .on("click", function(event, d) {
-                const stateAbbr = stateFipsToAbbr[d.id];
-                const data = stateData[stateAbbr];
-                console.log(`Clicked state: ${stateAbbr}`, data);
+                event.stopPropagation();
+                const stateFips = d.id;
+                const stateAbbr = stateFipsToAbbr[stateFips];
+                
+                console.log(`State clicked in choropleth: ${stateFips} (${stateAbbr})`);
+                
+                // Switch to county view and zoom to this state
+                currentView = 'county';
+                document.getElementById('view-select').value = 'county';
+                zoomToState(stateFips, stateAbbr);
             });
     }
 }
@@ -747,22 +812,38 @@ function drawCircleMap(svg, path) {
     if (currentView === 'county') {
         const counties = topojson.feature(usTopoJSON, usTopoJSON.objects.counties);
         
+        // Filter counties if zoomed to a specific state
+        const countiesToRender = currentZoomedState 
+            ? counties.features.filter(d => d.id.substring(0, 2) === currentZoomedState)
+            : counties.features;
+        
         svg.append("g")
             .attr("class", "counties-base")
             .selectAll("path")
-            .data(counties.features)
+            .data(countiesToRender)
             .join("path")
             .attr("d", path)
             .attr("fill", "#f0f0f0")
             .attr("stroke", "#ddd")
-            .attr("stroke-width", 0.3);
+            .attr("stroke-width", 0.3)
+            .style("cursor", "pointer")
+            .on("click", function(event, d) {
+                event.stopPropagation();
+                if (!currentZoomedState) {
+                    const fips = d.id;
+                    const stateFips = getStateFipsFromCounty(fips);
+                    const stateAbbr = getStateAbbrFromFips(stateFips);
+                    console.log(`Base map clicked in circle view: ${fips}, State: ${stateFips} (${stateAbbr})`);
+                    zoomToState(stateFips, stateAbbr);
+                }
+            });
         
         // Draw circles for counties
         const radiusScale = d3.scaleSqrt()
             .domain([0, d3.max(Object.values(electionData), d => d.total)])
             .range([0, 30]);
         
-        const circleData = counties.features
+        const circleData = countiesToRender
             .map(feature => {
                 const fips = feature.id;
                 const data = electionData[fips];
@@ -830,6 +911,19 @@ function drawCircleMap(svg, path) {
             })
             .on("mouseout", function() {
                 d3.select(this).attr("stroke-width", 1).attr("opacity", 0.8);
+            })
+            .on("click", function(event, d) {
+                event.stopPropagation();
+                const fips = d.fips;
+                const stateFips = getStateFipsFromCounty(fips);
+                const stateAbbr = getStateAbbrFromFips(stateFips);
+                
+                console.log(`Circle clicked: ${fips}, State: ${stateFips} (${stateAbbr})`);
+                
+                // If not zoomed, zoom to the state
+                if (!currentZoomedState) {
+                    zoomToState(stateFips, stateAbbr);
+                }
             });
             
     } else {
@@ -912,24 +1006,44 @@ function drawCircleMap(svg, path) {
             });
     }
     
-    // Always draw state boundaries on top for reference
-    svg.append("path")
-        .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a !== b))
-        .attr("class", "state-boundary")
-        .attr("d", path)
-        .attr("fill", "none")
-        .attr("stroke", "#666")
-        .attr("stroke-width", 1.5);
+    // Draw state boundaries based on zoom state
+    if (currentView === 'county' && currentZoomedState) {
+        // When zoomed in county view, only draw the boundary of the zoomed state
+        const states = topojson.feature(usTopoJSON, usTopoJSON.objects.states);
+        const zoomedStateFeature = states.features.find(d => d.id === currentZoomedState);
+        if (zoomedStateFeature) {
+            svg.append("path")
+                .datum(zoomedStateFeature)
+                .attr("class", "state-boundary")
+                .attr("d", path)
+                .attr("fill", "none")
+                .attr("stroke", "#666")
+                .attr("stroke-width", 2)
+                .attr("pointer-events", "none");
+        }
+    } else if (currentView === 'county') {
+        // When not zoomed in county view, draw all state boundaries
+        svg.append("path")
+            .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a !== b))
+            .attr("class", "state-boundary")
+            .attr("d", path)
+            .attr("fill", "none")
+            .attr("stroke", "#666")
+            .attr("stroke-width", 1.5)
+            .attr("pointer-events", "none");
+    }
     
-    // Draw outer borders (coastlines)
-    svg.append("path")
-        .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a === b))
-        .attr("class", "outer-boundary")
-        .attr("d", path)
-        .attr("fill", "none")
-        .attr("stroke", "#333")
-        .attr("stroke-width", 2)
-        .attr("pointer-events", "none");
+    // Draw outer borders (coastlines) - only when not zoomed
+    if (!currentZoomedState) {
+        svg.append("path")
+            .datum(topojson.mesh(usTopoJSON, usTopoJSON.objects.states, (a, b) => a === b))
+            .attr("class", "outer-boundary")
+            .attr("d", path)
+            .attr("fill", "none")
+            .attr("stroke", "#333")
+            .attr("stroke-width", 2)
+            .attr("pointer-events", "none");
+    }
 }
 
 function drawShiftMap(svg, path) {
@@ -938,14 +1052,30 @@ function drawShiftMap(svg, path) {
     if (currentView === 'county') {
         const counties = topojson.feature(usTopoJSON, usTopoJSON.objects.counties);
         
+        // Filter counties if zoomed to a specific state
+        const countiesToRender = currentZoomedState 
+            ? counties.features.filter(d => d.id.substring(0, 2) === currentZoomedState)
+            : counties.features;
+        
         // Draw base map
         svg.append("g")
             .attr("class", "counties-base")
             .selectAll("path")
-            .data(counties.features)
+            .data(countiesToRender)
             .join("path")
             .attr("class", "region-base-shift")
-            .attr("d", path);
+            .attr("d", path)
+            .style("cursor", "pointer")
+            .on("click", function(event, d) {
+                event.stopPropagation();
+                if (!currentZoomedState) {
+                    const fips = d.id;
+                    const stateFips = getStateFipsFromCounty(fips);
+                    const stateAbbr = getStateAbbrFromFips(stateFips);
+                    console.log(`Base map clicked in shift view: ${fips}, State: ${stateFips} (${stateAbbr})`);
+                    zoomToState(stateFips, stateAbbr);
+                }
+            });
         
         if (!hasPreviousData) {
             // For 2000, just show gray map with a message
@@ -961,7 +1091,7 @@ function drawShiftMap(svg, path) {
         }
         
         // Calculate shifts and draw arrows
-        const arrowData = counties.features
+        const arrowData = countiesToRender
             .map(feature => {
                 const fips = feature.id;
                 const currentData = electionData[fips];
@@ -1145,6 +1275,39 @@ function drawArrows(svg, arrowData, viewType) {
         })
         .on("mouseout", function() {
             d3.select(this).attr("stroke-width", 2).attr("opacity", 0.8);
+        })
+        .on("click", function(event, d) {
+            event.stopPropagation();
+            if (viewType === 'county' && !currentZoomedState) {
+                // If clicking on a county arrow and not zoomed, zoom to that state
+                const fips = d.fips;
+                const stateFips = getStateFipsFromCounty(fips);
+                const stateAbbr = getStateAbbrFromFips(stateFips);
+                console.log(`Arrow clicked in shift view (county): ${fips}, State: ${stateFips} (${stateAbbr})`);
+                zoomToState(stateFips, stateAbbr);
+            } else if (viewType === 'state') {
+                // If clicking on a state arrow, switch to county view and zoom
+                console.log(`Arrow clicked in shift view (state): ${d.stateAbbr}`);
+                const states = topojson.feature(usTopoJSON, usTopoJSON.objects.states);
+                const stateFeature = states.features.find(f => {
+                    const stateFipsToAbbr = {
+                        '01': 'AL', '02': 'AK', '04': 'AZ', '05': 'AR', '06': 'CA', '08': 'CO', '09': 'CT', '10': 'DE',
+                        '11': 'DC', '12': 'FL', '13': 'GA', '15': 'HI', '16': 'ID', '17': 'IL', '18': 'IN', '19': 'IA',
+                        '20': 'KS', '21': 'KY', '22': 'LA', '23': 'ME', '24': 'MD', '25': 'MA', '26': 'MI', '27': 'MN',
+                        '28': 'MS', '29': 'MO', '30': 'MT', '31': 'NE', '32': 'NV', '33': 'NH', '34': 'NJ', '35': 'NM',
+                        '36': 'NY', '37': 'NC', '38': 'ND', '39': 'OH', '40': 'OK', '41': 'OR', '42': 'PA', '44': 'RI',
+                        '45': 'SC', '46': 'SD', '47': 'TN', '48': 'TX', '49': 'UT', '50': 'VT', '51': 'VA', '53': 'WA',
+                        '54': 'WV', '55': 'WI', '56': 'WY'
+                    };
+                    return stateFipsToAbbr[f.id] === d.stateAbbr;
+                });
+                
+                if (stateFeature) {
+                    currentView = 'county';
+                    document.getElementById('view-select').value = 'county';
+                    zoomToState(stateFeature.id, d.stateAbbr);
+                }
+            }
         });
 }
 
