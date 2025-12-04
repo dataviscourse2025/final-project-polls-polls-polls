@@ -76,9 +76,12 @@
                             </select>
                             <div id="demographic-slider-container" style="display: none;">
                                 <label for="demographic-slider">
-                                    Minimum <span id="filter-type">%</span>: <span id="demographic-value">0</span><span id="filter-unit">%</span>
+                                    Minimum <span id="filter-type">%</span>:
                                 </label>
-                                <input type="range" id="demographic-slider" min="0" max="100" step="5" value="0">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="range" id="demographic-slider" min="0" max="100" step="5" value="0" style="flex: 1;">
+                                    <span style="min-width: 80px; text-align: right;"><span id="demographic-value">0</span><span id="filter-unit">%</span></span>
+                                </div>
                             </div>
                         </div>
                     </div>

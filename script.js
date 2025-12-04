@@ -91,6 +91,7 @@ async function init() {
         updateMapView();
         updateYearMarker();
         updateScatterplot();
+        createRegressionChart();
     });
     
     // Make tick marks clickable
@@ -104,6 +105,7 @@ async function init() {
             updateMapView();
             updateYearMarker();
             updateScatterplot();
+            createRegressionChart();
         });
     });
     
@@ -561,7 +563,9 @@ function countyPassesDemographicFilter(fips) {
 
 // Helper function to get state FIPS code from county FIPS code
 function getStateFipsFromCounty(countyFips) {
-    return countyFips.substring(0, 2);
+    // Ensure FIPS is padded to 5 digits before extracting state code
+    const paddedFips = String(countyFips).padStart(5, '0');
+    return paddedFips.substring(0, 2);
 }
 
 // Helper function to get state abbreviation from state FIPS code
@@ -591,6 +595,9 @@ function zoomToState(stateFips, stateAbbr) {
     // Re-render the map with the zoom
     updateMapView();
     
+    // Update regression chart to show only this state's counties
+    createRegressionChart();
+    
     console.log(`Zoomed to state: ${stateFips} (${stateAbbr})`);
 }
 
@@ -610,6 +617,9 @@ function resetZoom() {
     // Re-render the map
     updateMapView();
     
+    // Reset regression chart to show all counties
+    createRegressionChart();
+    
     console.log("Zoom reset to full US view");
 }
 
@@ -622,7 +632,11 @@ function drawChoroplethMap(svg, path) {
         
         // Filter counties if zoomed to a specific state
         const countiesToRender = currentZoomedState 
-            ? counties.features.filter(d => d.id.substring(0, 2) === currentZoomedState)
+            ? counties.features.filter(d => {
+                // Ensure d.id is a string and pad to 5 digits for consistent comparison
+                const countyFips = String(d.id).padStart(5, '0');
+                return countyFips.substring(0, 2) === currentZoomedState;
+            })
             : counties.features;
         
         svg.append("g")
@@ -632,20 +646,25 @@ function drawChoroplethMap(svg, path) {
             .join("path")
             .attr("class", "county")
             .attr("d", path)
-            .attr("data-fips", d => d.id)
+            .attr("data-fips", d => String(d.id).padStart(5, '0'))
             .attr("fill", d => {
+                // Pad FIPS code to 5 digits for consistent lookup
+                const fips = String(d.id).padStart(5, '0');
                 // Check if county passes demographic filter
-                if (!countyPassesDemographicFilter(d.id)) {
+                if (!countyPassesDemographicFilter(fips)) {
                     return "#e0e0e0"; // Gray out filtered counties
                 }
-                return getCountyColor(d.id);
+                return getCountyColor(fips);
             })
-            .attr("opacity", d => countyPassesDemographicFilter(d.id) ? 1 : 0.3)
+            .attr("opacity", d => {
+                const fips = String(d.id).padStart(5, '0');
+                return countyPassesDemographicFilter(fips) ? 1 : 0.3;
+            })
             .attr("stroke", "#fff")
             .attr("stroke-width", 0.5)
             .style("cursor", "pointer")
             .on("mouseover", function(event, d) {
-                const fips = d.id;
+                const fips = String(d.id).padStart(5, '0');
                 const countyName = d.properties.name || "Unknown County";
                 const data = electionData[fips];
                 const demo = demographicData[fips];
@@ -685,7 +704,7 @@ function drawChoroplethMap(svg, path) {
             })
             .on("click", function(event, d) {
                 event.stopPropagation();
-                const fips = d.id;
+                const fips = String(d.id).padStart(5, '0');
                 const stateFips = getStateFipsFromCounty(fips);
                 const stateAbbr = getStateAbbrFromFips(stateFips);
                 
@@ -830,7 +849,7 @@ function drawCircleMap(svg, path) {
             .on("click", function(event, d) {
                 event.stopPropagation();
                 if (!currentZoomedState) {
-                    const fips = d.id;
+                    const fips = String(d.id).padStart(5, '0');
                     const stateFips = getStateFipsFromCounty(fips);
                     const stateAbbr = getStateAbbrFromFips(stateFips);
                     console.log(`Base map clicked in circle view: ${fips}, State: ${stateFips} (${stateAbbr})`);
@@ -1069,7 +1088,7 @@ function drawShiftMap(svg, path) {
             .on("click", function(event, d) {
                 event.stopPropagation();
                 if (!currentZoomedState) {
-                    const fips = d.id;
+                    const fips = String(d.id).padStart(5, '0');
                     const stateFips = getStateFipsFromCounty(fips);
                     const stateAbbr = getStateAbbrFromFips(stateFips);
                     console.log(`Base map clicked in shift view: ${fips}, State: ${stateFips} (${stateAbbr})`);
@@ -2772,9 +2791,14 @@ function createRegressionChart() {
     const demographicSelect = document.getElementById('regression-demographic');
     const selectedDemo = demographicSelect.value;
     
-    // Prepare data
+    // Prepare data - filter by zoomed state if applicable
     const regressionData = [];
     Object.keys(electionData).forEach(fips => {
+        // If zoomed to a state, only include counties from that state
+        if (currentZoomedState && !fips.startsWith(currentZoomedState)) {
+            return;
+        }
+        
         const demo = demographicData[fips];
         const votes = electionData[fips];
         
@@ -2852,6 +2876,20 @@ function createRegressionChart() {
         'bachelors': "Bachelor's Degree or Higher %",
         'median_household_income': 'Median Household Income ($)'
     };
+    
+    // Add title indicating scope
+    if (currentZoomedState) {
+        const stateAbbr = getStateAbbrFromFips(currentZoomedState);
+        g.append("text")
+            .attr("x", plotWidth / 2)
+            .attr("y", -20)
+            .attr("text-anchor", "middle")
+            .attr("class", "regression-scope-label")
+            .style("font-size", "13px")
+            .style("font-weight", "600")
+            .style("fill", "#CC0000")
+            .text(`Showing: ${stateAbbr} counties only`);
+    }
     
     g.append("text")
         .attr("x", plotWidth / 2)
@@ -2947,8 +2985,12 @@ function updateRegressionStats(regression, demographic, n) {
             Republican vote share ${direction} by ${absSlope.toFixed(2)} percentage points.`;
     }
     
+    const scopeText = currentZoomedState 
+        ? ` (${getStateAbbrFromFips(currentZoomedState)} only)` 
+        : ' (All US counties)';
+    
     statsDiv.innerHTML = `
-        <h3>Regression Statistics</h3>
+        <h3>Regression Statistics${scopeText}</h3>
         <p><strong>Model:</strong> Republican Share = ${regression.intercept.toFixed(2)} + ${regression.slope.toFixed(4)} × ${demographicLabels[demographic]}</p>
         <p><strong>R² (Coefficient of Determination):</strong> ${regression.rSquared.toFixed(4)} 
             (${(regression.rSquared * 100).toFixed(2)}% of variance explained)</p>
