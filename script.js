@@ -2924,6 +2924,21 @@ function setupViewToggle() {
             if (activePanel) {
                 activePanel.classList.add('active');
             }
+            
+            // Resize the active chart after switching to tab view
+            setTimeout(() => {
+                if (tabName === 'regression') {
+                    createRegressionChart();
+                } else if (tabName === 'time-series') {
+                    createTimeSeriesChart();
+                } else if (tabName === 'scatterplot') {
+                    createScatterplot();
+                } else if (tabName === 'volatility') {
+                    createVolatilityChart();
+                } else if (tabName === 'swing-states') {
+                    createSwingStatesChart();
+                }
+            }, 50);
         }
     });
     
