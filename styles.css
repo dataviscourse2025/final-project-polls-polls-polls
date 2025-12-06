@@ -52,6 +52,49 @@ a {
     fill: var(--text-primary);
 }
 
+/* SVG text styling for charts - dark mode compatible */
+svg text {
+    fill: var(--text-primary);
+}
+
+svg text.axis-label,
+svg text.chart-label {
+    fill: var(--text-primary);
+}
+
+svg text.secondary-label,
+svg text.legend-label {
+    fill: var(--text-secondary);
+}
+
+/* D3 axis styling for dark mode */
+.axis text,
+.axis line,
+.axis path {
+    stroke: var(--text-secondary);
+}
+
+.axis text {
+    fill: var(--text-primary);
+}
+
+/* Chart legend styling for dark mode */
+.chart-legend text {
+    fill: var(--text-primary);
+}
+
+.legend-item text {
+    fill: var(--text-primary);
+}
+
+text.legend-label {
+    fill: var(--text-primary);
+}
+
+text.legend-note {
+    fill: var(--text-secondary);
+}
+
 .container {
     max-width: 1600px;
     margin: 0 auto;

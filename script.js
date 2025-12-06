@@ -29,6 +29,11 @@ const electoralVotes = {
     'RI': 4, 'MT': 4, 'DE': 3, 'SD': 3, 'ND': 3, 'AK': 3, 'DC': 3, 'VT': 3, 'WY': 3
 };
 
+// Helper function to get CSS variable color for dark mode compatibility
+function getCSSColor(variableName) {
+    return getComputedStyle(document.documentElement).getPropertyValue(variableName).trim();
+}
+
 // Approximate grid positions for electoral vote circles (x, y grid coordinates)
 const stateGridPositions = {
     'WA': {x: 1, y: 1}, 'OR': {x: 1, y: 2}, 'CA': {x: 1, y: 3}, 
@@ -1809,8 +1814,8 @@ function createTimeSeriesChart() {
         .attr("x", 25)
         .attr("y", 4)
         .text(d => d.label)
-        .style("font-size", "13px")
-        .style("fill", "#333");
+        .attr("class", "legend-label")
+        .style("font-size", "13px");
 }
 
 function showTooltip(event, d, party) {
@@ -2050,9 +2055,9 @@ function createScatterplot() {
     legend.append("text")
         .attr("x", 0)
         .attr("y", 0)
+        .attr("class", "legend-label")
         .style("font-size", "13px")
         .style("font-weight", "600")
-        .style("fill", "#333")
         .text("Winner:");
     
     const legendItems = [
@@ -2078,15 +2083,15 @@ function createScatterplot() {
         .attr("x", 15)
         .attr("y", 4)
         .text(d => d.label)
-        .style("font-size", "12px")
-        .style("fill", "#333");
+        .attr("class", "legend-label")
+        .style("font-size", "12px");
     
     // Add note about size
     legend.append("text")
         .attr("x", 0)
         .attr("y", 60)
+        .attr("class", "legend-note")
         .style("font-size", "11px")
-        .style("fill", "#666")
         .style("font-style", "italic")
         .text("Size = Population");
     
@@ -2363,12 +2368,11 @@ function createVolatilityChart() {
     g.selectAll(".bar-label")
         .data(volatilityData)
         .join("text")
-        .attr("class", "bar-label")
+        .attr("class", "bar-label legend-label")
         .attr("x", d => xScale(d.avgShift) + 5)
         .attr("y", d => yScale(d.state) + yScale.bandwidth() / 2)
         .attr("dy", "0.35em")
         .style("font-size", "10px")
-        .style("fill", "#333")
         .text(d => d.avgShift.toFixed(1) + "%");
     
     // Add note about top swing states
@@ -2377,8 +2381,8 @@ function createVolatilityChart() {
         .attr("x", width / 2)
         .attr("y", -10)
         .attr("text-anchor", "middle")
+        .attr("class", "legend-note")
         .style("font-size", "12px")
-        .style("fill", "#666")
         .style("font-style", "italic")
         .text(`Most volatile: ${topSwingStates}`);
 }
@@ -2609,9 +2613,9 @@ function createSwingStatesChart() {
     legend.append("text")
         .attr("x", 0)
         .attr("y", 0)
+        .attr("class", "legend-label")
         .style("font-size", "13px")
         .style("font-weight", "600")
-        .style("fill", "#333")
         .text("States:");
     
     const legendItems = legend.selectAll(".legend-item")
@@ -2643,8 +2647,8 @@ function createSwingStatesChart() {
         .attr("x", 25)
         .attr("y", 4)
         .text(d => d)
-        .style("font-size", "12px")
-        .style("fill", "#333");
+        .attr("class", "legend-label")
+        .style("font-size", "12px");
 }
 
 function drawElectoralCartogram(svg) {
@@ -2791,16 +2795,16 @@ function drawElectoralCartogram(svg) {
     legend.append("text")
         .attr("x", 0)
         .attr("y", 0)
+        .attr("class", "legend-label")
         .style("font-size", "14px")
         .style("font-weight", "600")
-        .style("fill", "#333")
         .text("Electoral Votes");
     
     legend.append("text")
         .attr("x", 0)
         .attr("y", 25)
+        .attr("class", "legend-note")
         .style("font-size", "12px")
-        .style("fill", "#666")
         .text("Each circle = 1 vote");
     
     const legendItems = [
@@ -2826,8 +2830,8 @@ function drawElectoralCartogram(svg) {
         .attr("x", 25)
         .attr("y", 4)
         .text(d => d.label)
-        .style("font-size", "12px")
-        .style("fill", "#333");
+        .attr("class", "legend-label")
+        .style("font-size", "12px");
     
     // Add total count
     const totalRepublican = stateElectoralData
@@ -2841,9 +2845,9 @@ function drawElectoralCartogram(svg) {
     legend.append("text")
         .attr("x", 0)
         .attr("y", 120)
+        .attr("class", "legend-label")
         .style("font-size", "13px")
         .style("font-weight", "600")
-        .style("fill", "#333")
         .text(`Total ${currentYear}:`);
     
     legend.append("text")
@@ -2863,8 +2867,8 @@ function drawElectoralCartogram(svg) {
     legend.append("text")
         .attr("x", 0)
         .attr("y", 180)
+        .attr("class", "legend-note")
         .style("font-size", "11px")
-        .style("fill", "#666")
         .text(`(270 to win)`);
 }
 
