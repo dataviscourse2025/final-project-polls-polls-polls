@@ -14,8 +14,8 @@ This interactive visualization tool explores US presidential election data from 
 
 ### Our Code
 All custom implementation code is contained in the following files:
-- `script.js` (3,276 lines) - Main visualization logic, data processing, and interactive features
-- `styles.css` (1,400+ lines) - Complete styling including dark mode support
+- `script.js` - Main visualization logic, data processing, and interactive features
+- `styles.css` - Complete styling including dark mode support
 - `dark-mode.js` - Dark mode toggle functionality shared across pages
 - `index.html` - Main visualization page structure
 - `how-to-use.html` - User guide and documentation
@@ -26,10 +26,13 @@ All custom implementation code is contained in the following files:
 - **D3.js v7** (https://d3js.org/) - Data visualization and DOM manipulation
 - **TopoJSON v3** (https://github.com/topojson/topojson) - Geographic data encoding and decoding
 
-### Data Sources
+## Data Sources
 - **MIT Election Data and Science Lab** - County-level presidential election returns (2000-2024)
   - File: `data/countypres_2000-2024.csv`
   - Source: https://electionlab.mit.edu/data
+- **County Complete Dataset** - Demographic and geographic data
+  - File: `data/county_complete.csv`
+  - Includes: Population demographics (race/ethnicity), education levels, median household income
 - **TopoJSON US Atlas** - US counties and states geographic boundaries
   - Source: https://cdn.jsdelivr.net/npm/us-atlas@3/counties-albers-10m.json
 
@@ -38,39 +41,49 @@ All custom implementation code is contained in the following files:
 ### Main Visualizations
 1. **Interactive Choropleth Map** - Color-coded county and state-level election results with zoom functionality
 2. **Circle Map View** - Alternative visualization showing county results as proportional circles
-3. **National Popular Vote Timeline** - Track Republican, Democrat, and third-party vote shares over time
-4. **Demographic Regression Analysis** - Explore correlations between demographic factors and voting patterns
-5. **Urban vs Rural Analysis** - Scatterplot showing voting behavior by population density
+3. **Shift Arrows View** - Directional arrows showing electoral shifts between elections
+4. **National Popular Vote Over Time** - Track Republican, Democrat, and third-party vote shares over time
+5. **Urban vs Rural Voting Patterns** - Scatterplot showing voting behavior by population density (log scale)
 6. **State Volatility Chart** - Ranked bar chart of states by electoral swing magnitude
+7. **Swing State Trends Over Time** - Line chart tracking Democratic margins in battleground states
+8. **Demographic Regression Analysis** - Explore correlations between demographic factors and voting patterns
 
 ### Interactive Controls
-- **Year Slider** (2000-2024) - Two synchronized sliders allow temporal exploration
-- **Play/Pause Animation** - Automatically advance through years with 2.5-second intervals
-- **View Switching** - Toggle between Dashboard and Tab layouts
-- **Map Mode Toggle** - Switch between choropleth colors and circle representations
-- **Demographic Filters** - Analyze by median income, education level, age, and more
+- **View Select** - Toggle between County View and State View
+- **Visualization Type** - Choose between Color Map, Circle Map, and Shift Arrows
+- **Year Sliders** (2000-2024) - Two synchronized sliders allow temporal exploration
+- **Demographic Filter** - Filter counties by demographic thresholds (White, Black, Hispanic, Asian, Native American population %, Bachelor's degree %, Median household income)
+- **Chart View Toggle** - Switch between Tab View (single chart at a time) and Dashboard View (all charts visible)
+- **Demographic Variable Selection** - Choose demographic variables for regression analysis
 - **Dark Mode** - Theme toggle with persistent preference across sessions
 - **State Zoom** - Click states to zoom in for county-level detail
+- **Reset Zoom** - Return to full map view after zooming
 
 ### Non-Obvious Interface Features
 
 #### Synchronized Year Controls
-Two year sliders are provided for convenience - one at the top of the page and one near the additional visualizations section. Both sliders are fully synchronized and update all visualizations simultaneously. You can interact with either slider or click on any chart data point to change the active year.
+Two year sliders are provided for convenience - one near the map controls and one near the additional visualizations section. Both sliders are fully synchronized and update all visualizations simultaneously. You can interact with either slider or click on data points in the National Popular Vote Over Time chart to change the active year.
 
 #### Chart Click Interaction
 Clicking on individual data points in the National Popular Vote Over Time chart will jump to that specific year, updating all visualizations and both year sliders.
 
-#### Smooth Color Transitions
-When changing years using the slider or play button, county and state colors transition smoothly over 1 second to help visualize changes in voting patterns.
+#### View Modes
+- **Tab View**: Shows one chart at a time with navigation tabs (default)
+- **Dashboard View**: Shows all charts simultaneously in a grid layout
+
+#### Visualization Types
+- **Color Map**: Traditional choropleth map with color intensity representing vote margins
+- **Circle Map**: Proportional circles sized by vote count, colored by winner
+- **Shift Arrows**: Shows directional change between current and previous election
+
+#### Demographic Filtering
+Select a demographic variable (race/ethnicity, education, income) and set a minimum threshold to filter which counties are displayed on the map. This helps identify how specific demographic groups vote.
+
+#### Demographic Regression
+The regression chart analyzes the relationship between demographic variables and Republican vote share. When zoomed to a state, only that state's counties are shown in the regression analysis.
 
 #### Alaska Special Handling
 Alaska's data uses FIPS codes for election districts rather than census areas. The visualization handles this by mapping all Alaska FIPS codes (02xxx) to state-level data. Tooltips for Alaska counties include a note explaining this limitation.
-
-#### Regression Chart Auto-Resize
-When switching from Dashboard View to Tab View, the demographic regression chart automatically resizes to fit the new layout. This ensures optimal viewing regardless of layout mode.
-
-#### Play Button Auto-Stop
-The play animation automatically stops when reaching 2024 (the final year in the dataset). Use the reset button to return to 2000.
 
 #### Persistent Dark Mode
 Dark mode preference is saved to browser localStorage and persists across page refreshes and navigation between different pages in the application.
