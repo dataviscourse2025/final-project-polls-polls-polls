@@ -119,31 +119,6 @@
                                 </div>
                             </div>
                         </div>
-
-                        <div class="viz-type-detail">
-                            <h4>Electoral Votes</h4>
-                            <p>A cartogram displaying states as circles positioned in a grid, sized by electoral vote count.</p>
-                            <div class="pros-cons">
-                                <div class="pros">
-                                    <strong>✅ Pros:</strong>
-                                    <ul>
-                                        <li>Shows what actually matters for presidential elections</li>
-                                        <li>Equal visual weight for equal electoral power</li>
-                                        <li>Maintains rough geographic relationships</li>
-                                        <li>Clearly displays paths to 270 electoral votes</li>
-                                    </ul>
-                                </div>
-                                <div class="cons">
-                                    <strong>❌ Cons:</strong>
-                                    <ul>
-                                        <li>Only available in state view</li>
-                                        <li>Doesn't show county-level detail</li>
-                                        <li>Abstract layout may be unfamiliar</li>
-                                        <li>Loses precise geographic accuracy</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="guide-subsection">
@@ -171,27 +146,37 @@
                     
                     <div class="guide-subsection">
                         <h3>Time Series</h3>
-                        <p>The time series chart displays the national popular vote share for Democratic and Republican candidates across all elections from 2000 to 2024. A vertical marker indicates the currently selected year on the main map. This chart helps you understand long-term national trends and see whether the country is becoming more or less polarized over time.</p>
+                        <p>The time series chart displays the national popular vote share for Democratic and Republican candidates across all elections from 2000 to 2024. Two colored lines track the percentage of the total national popular vote won by each party over time, making it easy to see which party dominated in each election year.</p>
+                        <p>A vertical marker indicates the currently selected year on the main map, helping you connect the national trends with the geographic patterns you're exploring. You can click on any point on the time series to jump to that election year.</p>
+                        <p><strong>Key Insights:</strong> This chart helps you understand long-term national trends, identify close elections (when the lines converge), and observe whether the country is becoming more or less polarized over time. Notice how third-party candidates affect the total percentages shown.</p>
                     </div>
 
                     <div class="guide-subsection">
                         <h3>Urban vs Rural</h3>
-                        <p>This scatterplot compares population density (urban vs rural) on the x-axis with Republican vote share on the y-axis. Each point represents a county, sized by total population and colored by the winning party. This visualization reveals the well-documented urban-rural political divide and helps identify outlier counties that vote differently than expected for their density.</p>
+                        <p>This scatterplot reveals one of the most significant divides in American politics: the urban-rural split. The x-axis uses total vote count on a logarithmic scale as a proxy for how urban or rural a county is—counties on the left with fewer votes tend to be rural, while counties on the right with millions of votes are major urban centers.</p>
+                        <p>The y-axis shows the Democratic vote share percentage. Each circle represents a county, with the size proportional to its population and the color indicating which party won (blue for Democrat, red for Republican).</p>
+                        <p><strong>What to Look For:</strong> Notice the clear pattern—rural counties (left side) tend to vote Republican (lower on the y-axis), while urban counties (right side) tend to vote Democratic (higher on the y-axis). Outliers are particularly interesting: large urban counties that vote Republican, or rural counties that vote Democratic. Hover over circles to identify specific counties and understand local exceptions to the national pattern.</p>
                     </div>
 
                     <div class="guide-subsection">
                         <h3>State Volatility</h3>
-                        <p>The state volatility chart shows the average shift in vote share between consecutive elections for each state from 2000-2024. States with higher bars experience more dramatic swings between elections, while lower bars indicate more stable voting patterns. This helps identify which states are most responsive to changing political conditions.</p>
+                        <p>The state volatility chart shows the average shift in vote share between consecutive elections for each state from 2000-2024. States are sorted by their volatility score, with the most volatile (swing-prone) states on the right and the most stable states on the left.</p>
+                        <p>Higher bars indicate states that experience dramatic swings in partisan vote share between elections, suggesting they're responsive to changing political conditions, candidate appeal, or campaign efforts. Lower bars indicate states with consistent, predictable voting patterns that rarely shift significantly.</p>
+                        <p><strong>Strategic Implications:</strong> High-volatility states are often the most competitive and receive the most campaign attention. Low-volatility states are considered "safe" for one party or the other. This visualization helps identify which states are truly in play versus which are reliably red or blue, informing campaign strategy and electoral predictions.</p>
                     </div>
 
                     <div class="guide-subsection">
                         <h3>Swing States</h3>
-                        <p>This chart tracks the Democratic margin (positive values indicate Democratic wins, negative values indicate Republican wins) in key battleground states over time. Lines for states like Pennsylvania, Michigan, Wisconsin, Arizona, Georgia, and Nevada show how these crucial electoral college states have shifted between parties across recent elections.</p>
+                        <p>This line chart tracks the Democratic margin of victory in key battleground states over time. The y-axis shows the margin: positive values (above the center line) indicate Democratic wins, while negative values (below the center line) indicate Republican wins. The distance from the center line shows the magnitude of the victory.</p>
+                        <p>Each colored line represents a crucial swing state—Pennsylvania, Michigan, Wisconsin, Arizona, Georgia, Nevada, and others. These states often determine the outcome of presidential elections because they can swing between parties and carry significant electoral votes.</p>
+                        <p><strong>Reading the Chart:</strong> Watch for lines that cross the center axis (indicating a state that flipped parties), lines that cluster together (regions with similar voting behavior), and lines that diverge (states moving in opposite directions). Steep changes between years indicate major shifts in state-level politics, often tied to specific candidates, issues, or demographic changes.</p>
                     </div>
 
                     <div class="guide-subsection">
                         <h3>Demographic Regression</h3>
-                        <p>The regression analysis displays the relationship between a selected demographic variable (x-axis) and Republican vote share (y-axis). Each point is a county, sized by population. A regression line shows the overall trend, with statistics (R² and slope) indicating the strength and direction of the relationship. Use the dropdown to explore different demographic factors. When zoomed to a specific state, the regression updates to show only that state's counties.</p>
+                        <p>The regression analysis explores the statistical relationship between county demographics and voting behavior. Use the dropdown menu to select a demographic variable (racial composition, education level, or median household income), which appears on the x-axis. The y-axis always shows Republican vote share percentage.</p>
+                        <p>Each circle represents a county, sized by its population so that larger counties are more visible. A regression line (best-fit line) shows the overall trend, accompanied by statistical measures: R² (indicating how well demographics predict voting, from 0 to 1) and the slope (showing the direction and strength of the relationship).</p>
+                        <p><strong>How to Interpret:</strong> A positive slope means higher values of the demographic variable correlate with more Republican voting; a negative slope indicates correlation with Democratic voting. For example, higher education levels typically correlate with Democratic voting (negative slope), while higher percentages of white population often correlate with Republican voting in many regions (positive slope). When zoomed to a specific state, the regression updates to show only that state's counties, revealing how state-level patterns may differ from national trends. Look for outliers—counties that don't fit the pattern—to identify unique local political dynamics.</p>
                     </div>
                 </div>
 

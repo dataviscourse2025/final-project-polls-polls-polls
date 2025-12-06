@@ -111,26 +111,27 @@
                     <div id="charts-container" class="charts-tab-view">
                         <div id="time-series-container" class="chart-panel active">
                             <h2>National Popular Vote Over Time</h2>
+                            <p class="chart-description">Track how the national popular vote has shifted between parties across the last seven presidential elections (2000-2024). The vertical line marks the currently selected year. Click on any point to jump to that election year.</p>
                             <svg id="time-series-chart"></svg>
                         </div>
                         <div id="scatterplot-container" class="chart-panel">
                             <h2>Urban vs Rural Voting Patterns</h2>
-                            <p class="chart-description">Counties sized by population, colored by winner</p>
+                            <p class="chart-description">Explore the urban-rural political divide. The x-axis (total votes, log scale) serves as a proxy for how urban or rural a county is—rural counties on the left, urban centers on the right. The y-axis shows Democratic vote share. Circle size represents population. Hover over counties to see details.</p>
                             <svg id="scatterplot-chart"></svg>
                         </div>
                         <div id="volatility-container" class="chart-panel">
                             <h2>State Volatility: Which States Swing Most?</h2>
-                            <p class="chart-description">Average shift in vote share between elections (2000-2024)</p>
+                            <p class="chart-description">States are ranked by how much their vote share changes between elections (2000-2024 average). Higher bars indicate swing states that shift dramatically between parties. Lower bars show stable, predictable states. This reveals which states are most competitive and likely to receive campaign attention.</p>
                             <svg id="volatility-chart"></svg>
                         </div>
                         <div id="swing-states-container" class="chart-panel">
                             <h2>Swing State Trends Over Time</h2>
-                            <p class="chart-description">Democratic margin in key battleground states</p>
+                            <p class="chart-description">Follow the Democratic margin of victory in crucial battleground states across recent elections. Positive values (above center) = Democratic wins; negative values (below center) = Republican wins. Watch for lines crossing the axis (state flips) and diverging trends (states moving in opposite directions).</p>
                             <svg id="swing-states-chart"></svg>
                         </div>
                         <div id="regression-container" class="chart-panel">
                             <h2>Demographic Regression Analysis</h2>
-                            <p class="chart-description">Relationship between county demographics and voting patterns</p>
+                            <p class="chart-description">Examine how demographics predict voting behavior. Select a demographic variable to see its relationship with Republican vote share. The regression line shows the trend, with R² indicating prediction strength (0-1) and slope showing direction. Positive slope = higher demographic values correlate with Republican voting; negative = Democratic. When zoomed to a state, only that state's counties are shown.</p>
                             <div id="regression-controls">
                                 <label for="regression-demographic">Demographic Variable:</label>
                                 <select id="regression-demographic">

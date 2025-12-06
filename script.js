@@ -1912,6 +1912,7 @@ function createScatterplot() {
     
     // Create axes
     const xAxis = d3.axisBottom(xScale)
+        .tickValues([100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000, 5000000])
         .tickFormat(d => {
             if (d >= 1000000) return (d / 1000000).toFixed(1) + "M";
             if (d >= 1000) return (d / 1000).toFixed(0) + "K";
@@ -1924,7 +1925,13 @@ function createScatterplot() {
     g.append("g")
         .attr("class", "axis")
         .attr("transform", `translate(0,${height})`)
-        .call(xAxis);
+        .call(xAxis)
+        .selectAll("text")
+        .style("text-anchor", "end")
+        .style("font-size", "10px")
+        .attr("dx", "-.5em")
+        .attr("dy", ".15em")
+        .attr("transform", "rotate(-45)");
     
     g.append("g")
         .attr("class", "axis")
