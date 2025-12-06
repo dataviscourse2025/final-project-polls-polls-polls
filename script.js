@@ -2325,7 +2325,9 @@ function createVolatilityChart() {
     
     g.append("g")
         .attr("class", "axis")
-        .call(yAxis);
+        .call(yAxis)
+        .selectAll("text")
+        .style("font-size", "9px");
     
     // Add axis label
     g.append("text")
