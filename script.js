@@ -1838,7 +1838,9 @@ function hideTooltip() {
 function updateYearFromChart(year) {
     currentYear = year;
     document.getElementById('year-slider').value = year;
+    document.getElementById('year-slider-2').value = year;
     document.getElementById('year-display').textContent = year;
+    document.getElementById('year-display-2').textContent = year;
     processYearData(year);
     updateMapView();
     updateYearMarker();
