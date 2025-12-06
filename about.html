@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Polls Polls Polls</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Additional styles specific to about page */
+        .about-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            line-height: 1.8;
+        }
+
+        .about-content h2 {
+            font-size: 2.2em;
+            margin-bottom: 0.5em;
+            margin-top: 1.5em;
+        }
+
+        .about-content h2:first-of-type {
+            margin-top: 0;
+        }
+
+        .about-content p {
+            margin-bottom: 1.2em;
+            text-align: justify;
+        }
+
+        .about-content section {
+            margin-bottom: 2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1>About This Project</h1>
+                    <p>Understanding American electoral behavior through data</p>
+                </div>
+                <div class="header-actions">
+                    <a href="video-demo.html" class="how-to-use-btn">📹 Video Demo</a>
+                    <a href="how-to-use.html" class="how-to-use-btn">How to Use</a>
+                    <a href="index.html" class="how-to-use-btn">Back to Visualizations</a>
+                    <a href="works_cited.html" class="how-to-use-btn">Works Cited</a>
+                    <button id="dark-mode-toggle" class="dark-mode-toggle" aria-label="Toggle dark mode">
+                        <span class="sun-icon">☀️</span>
+                        <span class="moon-icon">🌙</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <main>
+            <div class="about-content">
+                <section>
+                    <h2>Research Questions</h2>
+                    
+                    <p>Our project began with a shared sense of curiosity about the outcome of the most recent U.S. presidential election, which unfolded within an unusually volatile political climate. Public discourse during this period was saturated with polls and visualizations, many of which were selectively framed, misleading, or disconnected from the underlying data. These inconsistencies highlighted a broader issue: despite the abundance of election-related information, much of it did not accurately reflect the true dynamics of voter behavior. As a result, we were motivated to construct a set of visualizations that would allow us to answer our own questions about the election's outcome in a transparent, data-driven manner.</p>
+                    
+                    <p>As we conducted deeper research, our curiosity expanded beyond the simple question of "who won" toward a more nuanced investigation of how demographic characteristics shaped the popular vote. We became interested in understanding the voting patterns of various demographic groups, such as Black, Asian, and White populations, and how the geographic distribution and density of these groups may have influenced electoral outcomes. These interests naturally led to broader questions: How do demographic factors interact with political behavior across different regions? Have these patterns remained consistent across previous election cycles? And perhaps most importantly, can insights from demographic trends be used to anticipate or model future electoral outcomes?</p>
+                    
+                    <p>Simultaneously, our research prompted us to explore the concept of state-level volatility. Election commentary frequently references "swing states," but we wanted to examine volatility in a more rigorous and quantitative way. Specifically, we asked whether states swing consistently between political parties or whether the true volatility lies in the magnitude of their shifts—whether they become more or less Democratic or Republican over time even when the winning party remains the same. By analyzing variance across multiple cycles, we aim to identify which states exhibit meaningful electoral instability and what underlying factors might contribute to these patterns.</p>
+                    
+                    <p>Together, these evolving research questions shaped the direction of our project and guided the design of our interactive visualizations. Rather than treating the election as a singular event, we sought to build a system capable of revealing its complexity. Our goal is not only to understand what happened in the most recent election, but also to uncover the structural forces that have shaped American voting behavior over time and may continue to shape it in the years ahead.</p>
+                </section>
+
+                <section>
+                    <h2>How Our Visualizations Answer These Questions</h2>
+                    
+                    <p><strong>Interactive Maps (County & State Views):</strong> Our choropleth and circle map visualizations provide immediate, intuitive access to geographic voting patterns. By allowing users to toggle between county and state views across multiple election cycles (2000-2024), we make it possible to observe not just who won where, but how margins of victory have evolved over time. The shift arrows visualization specifically addresses volatility by showing directional changes between elections, making temporal patterns visible at a glance.</p>
+                    
+                    <p><strong>Demographic Regression Analysis:</strong> To investigate the relationship between demographic characteristics and voting behavior, we implemented an interactive regression tool that allows users to explore correlations between variables such as race, education level, and income with Republican vote share. The scatter plots display individual county data points alongside regression lines, with R² values and slope coefficients that quantify the strength and direction of these relationships. Users can examine these patterns nationally or zoom into specific states, enabling both broad trend analysis and localized investigation.</p>
+                    
+                    <p><strong>Urban vs. Rural Voting Patterns:</strong> Our scatterplot visualization uses total votes (on a logarithmic scale) as a proxy for urbanization, positioning rural counties on the left and urban centers on the right. This design choice makes the urban-rural political divide immediately apparent, while circle sizes representing population provide additional context about demographic density. By animating through election years, users can observe whether this divide has widened or shifted over time.</p>
+                    
+                    <p><strong>State Volatility Chart:</strong> Rather than relying on conventional "swing state" labels, we quantified electoral volatility by calculating the average absolute shift in party margins for each state across all election cycles from 2000 to 2024. This ranked bar chart reveals which states experience the most dramatic electoral fluctuations, regardless of whether they actually flip between parties. It distinguishes between states that swing unpredictably and those that shift steadily in one direction.</p>
+                    
+                    <p><strong>Swing State Trends Over Time:</strong> This line chart tracks the Democratic margin of victory in key battleground states across recent elections. By visualizing when states cross the zero line (indicating a party flip) and how margins trend over time, users can identify both short-term volatility and long-term partisan realignment. Diverging trends between states reveal that electoral behavior is not uniform even among traditionally competitive states.</p>
+                    
+                    <p><strong>National Popular Vote Timeline:</strong> While much election coverage focuses on the Electoral College, our time series chart tracks the national popular vote share for Republican, Democratic, and third-party candidates. This provides essential context for understanding whether election outcomes reflect shifts in public sentiment or are primarily artifacts of geographic distribution. The interactive year selection allows users to synchronize all visualizations to specific elections for integrated analysis.</p>
+                    
+                    <p><strong>Demographic Filtering:</strong> To further support demographic analysis, we implemented filtering controls that allow users to isolate counties based on demographic thresholds (e.g., showing only counties with at least 50% White population or median income above $60,000). This feature enables hypothesis testing about how specific demographic compositions relate to voting outcomes and makes it easier to identify outliers or unexpected patterns.</p>
+                    
+                    <p>By combining these coordinated visualizations with interactive controls and temporal navigation, our system transforms static election data into an exploratory analytical tool. Users can pursue their own questions about demographic influence, geographic patterns, and temporal trends, moving beyond simplified narratives to engage directly with the underlying complexity of American electoral behavior.</p>
+                </section>
+            </div>
+        </main>
+        
+        <footer>
+            <p>&copy; 2025 Polls Polls Polls</p>
+        </footer>
+    </div>
+    
+    <script src="dark-mode.js"></script>
+</body>
+</html>
