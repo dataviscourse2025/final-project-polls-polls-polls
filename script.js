@@ -83,29 +83,44 @@ async function init() {
     // Set up year slider listener
     const yearSlider = document.getElementById('year-slider');
     const yearDisplay = document.getElementById('year-display');
+    const yearSlider2 = document.getElementById('year-slider-2');
+    const yearDisplay2 = document.getElementById('year-display-2');
     
-    yearSlider.addEventListener('input', (e) => {
-        currentYear = parseInt(e.target.value);
+    // Function to update year across all controls
+    function updateYear(year) {
+        currentYear = year;
         yearDisplay.textContent = currentYear;
+        yearDisplay2.textContent = currentYear;
+        yearSlider.value = year;
+        yearSlider2.value = year;
         processYearData(currentYear);
         updateMapView();
         updateYearMarker();
         updateScatterplot();
         createRegressionChart();
+    }
+    
+    yearSlider.addEventListener('input', (e) => {
+        updateYear(parseInt(e.target.value));
     });
     
-    // Make tick marks clickable
+    yearSlider2.addEventListener('input', (e) => {
+        updateYear(parseInt(e.target.value));
+    });
+    
+    // Make tick marks clickable for first slider
     document.querySelectorAll('.tick').forEach(tick => {
         tick.addEventListener('click', (e) => {
             const year = parseInt(e.target.dataset.year);
-            yearSlider.value = year;
-            currentYear = year;
-            yearDisplay.textContent = currentYear;
-            processYearData(currentYear);
-            updateMapView();
-            updateYearMarker();
-            updateScatterplot();
-            createRegressionChart();
+            updateYear(year);
+        });
+    });
+    
+    // Make tick marks clickable for second slider
+    document.querySelectorAll('.tick-2').forEach(tick => {
+        tick.addEventListener('click', (e) => {
+            const year = parseInt(e.target.dataset.year);
+            updateYear(year);
         });
     });
     

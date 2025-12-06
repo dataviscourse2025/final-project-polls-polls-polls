@@ -230,6 +230,17 @@ main {
     appearance: none;
 }
 
+#year-slider-2 {
+    width: 200px;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--accent-color), var(--accent-hover));
+    outline: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
 .slider-container {
     display: flex;
     flex-direction: column;
@@ -254,7 +265,27 @@ main {
     user-select: none;
 }
 
+.tick-2 {
+    font-size: 0.7rem;
+    color: #666;
+    text-align: center;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+}
+
 .tick::before {
+    content: '';
+    position: absolute;
+    width: 2px;
+    height: 6px;
+    background-color: #666;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.tick-2::before {
     content: '';
     position: absolute;
     width: 2px;
@@ -270,12 +301,34 @@ main {
     font-weight: 600;
 }
 
+.tick-2:hover {
+    color: var(--accent-color);
+    font-weight: 600;
+}
+
 .tick:hover::before {
     background-color: var(--accent-color);
     height: 8px;
 }
 
+.tick-2:hover::before {
+    background-color: var(--accent-color);
+    height: 8px;
+}
+
 #year-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent-color);
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+#year-slider-2::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
     width: 20px;
@@ -297,12 +350,32 @@ main {
     box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 
+#year-slider-2::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent-color);
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
 #year-slider:hover::-webkit-slider-thumb {
     background: var(--accent-hover);
     transform: scale(1.1);
 }
 
+#year-slider-2:hover::-webkit-slider-thumb {
+    background: var(--accent-hover);
+    transform: scale(1.1);
+}
+
 #year-slider:hover::-moz-range-thumb {
+    background: var(--accent-hover);
+    transform: scale(1.1);
+}
+
+#year-slider-2:hover::-moz-range-thumb {
     background: var(--accent-hover);
     transform: scale(1.1);
 }
