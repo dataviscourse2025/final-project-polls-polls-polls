@@ -1750,17 +1750,19 @@ function createTimeSeriesChart() {
             updateYearFromChart(d.year);
         });
     
-    // Add current year marker
+    // Add current year marker (dashed vertical line)
     const yearMarker = g.append("line")
         .attr("class", "year-marker")
         .attr("x1", xScale(currentYear))
         .attr("x2", xScale(currentYear))
         .attr("y1", 0)
-        .attr("y2", height);
+        .attr("y2", height)
+        .style("stroke-dasharray", "5,5");
     
-    // Store reference for updates
-    svg.yearMarker = yearMarker;
-    svg.xScale = xScale;
+    // Store reference for updates on the DOM node
+    const svgNode = svg.node();
+    svgNode.yearMarker = yearMarker;
+    svgNode.xScale = xScale;
     
     // Add legend
     const legend = g.append("g")
@@ -1825,8 +1827,9 @@ function updateYearFromChart(year) {
 
 function updateYearMarker() {
     const svg = d3.select("#time-series-chart");
-    const yearMarker = svg.yearMarker;
-    const xScale = svg.xScale;
+    const svgNode = svg.node();
+    const yearMarker = svgNode.yearMarker;
+    const xScale = svgNode.xScale;
     
     if (yearMarker && xScale) {
         yearMarker
@@ -1912,7 +1915,7 @@ function createScatterplot() {
     
     // Create axes
     const xAxis = d3.axisBottom(xScale)
-        .tickValues([100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000, 5000000])
+        .tickValues([100, 1000, 10000, 100000, 1000000, 5000000])
         .tickFormat(d => {
             if (d >= 1000000) return (d / 1000000).toFixed(1) + "M";
             if (d >= 1000) return (d / 1000).toFixed(0) + "K";
@@ -1928,14 +1931,24 @@ function createScatterplot() {
         .call(xAxis)
         .selectAll("text")
         .style("text-anchor", "end")
-        .style("font-size", "10px")
-        .attr("dx", "-.5em")
+        .style("font-size", "11px")
+        .attr("dx", "-.8em")
         .attr("dy", ".15em")
         .attr("transform", "rotate(-45)");
     
     g.append("g")
         .attr("class", "axis")
         .call(yAxis);
+    
+    // Add title with current year
+    g.append("text")
+        .attr("class", "scatter-year-title")
+        .attr("x", width / 2)
+        .attr("y", -10)
+        .attr("text-anchor", "middle")
+        .style("font-size", "14px")
+        .style("font-weight", "600")
+        .text(`Urban vs Rural Voting (${currentYear})`);
     
     // Add axis labels
     g.append("text")
@@ -2062,19 +2075,21 @@ function createScatterplot() {
         .style("font-style", "italic")
         .text("Size = Population");
     
-    // Store references for updates
-    svg.scatterG = g;
-    svg.xScale = xScale;
-    svg.yScale = yScale;
-    svg.sizeScale = sizeScale;
+    // Store references for updates on the DOM node
+    const svgNode = svg.node();
+    svgNode.scatterG = g;
+    svgNode.xScale = xScale;
+    svgNode.yScale = yScale;
+    svgNode.sizeScale = sizeScale;
 }
 
 function updateScatterplot() {
     const svg = d3.select("#scatterplot-chart");
-    const g = svg.scatterG;
-    const xScale = svg.xScale;
-    const yScale = svg.yScale;
-    const sizeScale = svg.sizeScale;
+    const svgNode = svg.node();
+    const g = svgNode.scatterG;
+    const xScale = svgNode.xScale;
+    const yScale = svgNode.yScale;
+    const sizeScale = svgNode.sizeScale;
     
     if (!g || !xScale || !yScale) return;
     
@@ -2104,6 +2119,7 @@ function updateScatterplot() {
     
     // Update axes
     const xAxis = d3.axisBottom(xScale)
+        .tickValues([100, 1000, 10000, 100000, 1000000, 5000000])
         .tickFormat(d => {
             if (d >= 1000000) return (d / 1000000).toFixed(1) + "M";
             if (d >= 1000) return (d / 1000).toFixed(0) + "K";
@@ -2113,7 +2129,17 @@ function updateScatterplot() {
     g.select(".axis")
         .transition()
         .duration(500)
-        .call(xAxis);
+        .call(xAxis)
+        .selectAll("text")
+        .style("text-anchor", "end")
+        .style("font-size", "11px")
+        .attr("dx", "-.8em")
+        .attr("dy", ".15em")
+        .attr("transform", "rotate(-45)");
+    
+    // Update year in title
+    g.select(".scatter-year-title")
+        .text(`Urban vs Rural Voting (${currentYear})`);
     
     // Update dots
     const dots = g.select(".scatter-dots")
@@ -3080,15 +3106,25 @@ function createRegressionChart() {
         'median_household_income': 'Median Household Income ($)'
     };
     
-    // Add title indicating scope
+    // Add title with year
+    g.append("text")
+        .attr("x", plotWidth / 2)
+        .attr("y", -25)
+        .attr("text-anchor", "middle")
+        .attr("class", "regression-year-title")
+        .style("font-size", "14px")
+        .style("font-weight", "600")
+        .text(`Demographic Regression Analysis (${currentYear})`);
+    
+    // Add scope indicator if zoomed to a state
     if (currentZoomedState) {
         const stateAbbr = getStateAbbrFromFips(currentZoomedState);
         g.append("text")
             .attr("x", plotWidth / 2)
-            .attr("y", -20)
+            .attr("y", -8)
             .attr("text-anchor", "middle")
             .attr("class", "regression-scope-label")
-            .style("font-size", "13px")
+            .style("font-size", "12px")
             .style("font-weight", "600")
             .style("fill", "#CC0000")
             .text(`Showing: ${stateAbbr} counties only`);

@@ -46,6 +46,12 @@ a {
     text-decoration: underline;
 }
 
+/* SVG text elements for chart titles */
+.scatter-year-title,
+.regression-year-title {
+    fill: var(--text-primary);
+}
+
 .container {
     max-width: 1600px;
     margin: 0 auto;
