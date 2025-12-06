@@ -156,6 +156,10 @@ Then navigate to `http://localhost:8000`
 
 ## Authors
 
+- Aiden de Boer
+- Josh Greenbaum
+- Sohil Narra
+
 Created for DS 4630 - Visualization for Data Science, Fall 2025
 
 ## License
