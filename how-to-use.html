@@ -17,6 +17,10 @@
                 <div class="header-actions">
                     <a href="video-demo.html" class="how-to-use-btn">📹 Video Demo</a>
                     <a href="index.html" class="how-to-use-btn">Back to Visualizations</a>
+                    <button id="dark-mode-toggle" class="dark-mode-toggle" aria-label="Toggle dark mode">
+                        <span class="sun-icon">☀️</span>
+                        <span class="moon-icon">🌙</span>
+                    </button>
                 </div>
             </div>
         </header>
@@ -144,20 +148,20 @@
 
                     <div class="guide-subsection">
                         <h3>Year Slider</h3>
-                        <p>[Add description of how to use the year slider and what it does]</p>
+                        <p>Use the year slider to navigate through presidential elections from 2000 to 2024. Click directly on the tick marks below the slider to jump to a specific election year, or drag the slider to smoothly transition between years. The selected year updates all visualizations simultaneously, allowing you to track changes over time.</p>
                     </div>
                 </div>
 
                 <div class="guide-section">
                     <h2>🔍 Demographic Filters</h2>
-                    <p>[Add explanation of demographic filtering feature]</p>
+                    <p>Demographic filters allow you to focus on specific subsets of counties based on their population characteristics. Select a demographic variable from the dropdown menu, then use the slider to set a minimum threshold. Only counties meeting or exceeding this threshold will be displayed on the map, helping you understand how different demographic groups correlate with voting patterns.</p>
                     
                     <div class="guide-subsection">
                         <h3>Available Filters</h3>
                         <ul>
-                            <li><strong>Racial Demographics:</strong> [Add details]</li>
-                            <li><strong>Education Level:</strong> [Add details]</li>
-                            <li><strong>Income:</strong> [Add details]</li>
+                            <li><strong>Racial Demographics:</strong> Filter by White, Black, Hispanic, Asian, or Native American population percentages to see how racial composition relates to voting behavior.</li>
+                            <li><strong>Education Level:</strong> Filter by the percentage of residents with a Bachelor's degree or higher to explore the relationship between education and political preferences.</li>
+                            <li><strong>Income:</strong> Filter by median household income to examine how economic factors influence electoral outcomes across different regions.</li>
                         </ul>
                     </div>
                 </div>
@@ -167,38 +171,38 @@
                     
                     <div class="guide-subsection">
                         <h3>Time Series</h3>
-                        <p>[Add description of the time series chart and how to interact with it]</p>
+                        <p>The time series chart displays the national popular vote share for Democratic and Republican candidates across all elections from 2000 to 2024. A vertical marker indicates the currently selected year on the main map. This chart helps you understand long-term national trends and see whether the country is becoming more or less polarized over time.</p>
                     </div>
 
                     <div class="guide-subsection">
                         <h3>Urban vs Rural</h3>
-                        <p>[Add description of the scatterplot and what insights it provides]</p>
+                        <p>This scatterplot compares population density (urban vs rural) on the x-axis with Republican vote share on the y-axis. Each point represents a county, sized by total population and colored by the winning party. This visualization reveals the well-documented urban-rural political divide and helps identify outlier counties that vote differently than expected for their density.</p>
                     </div>
 
                     <div class="guide-subsection">
                         <h3>State Volatility</h3>
-                        <p>[Add description of the volatility chart]</p>
+                        <p>The state volatility chart shows the average shift in vote share between consecutive elections for each state from 2000-2024. States with higher bars experience more dramatic swings between elections, while lower bars indicate more stable voting patterns. This helps identify which states are most responsive to changing political conditions.</p>
                     </div>
 
                     <div class="guide-subsection">
                         <h3>Swing States</h3>
-                        <p>[Add description of swing states trends]</p>
+                        <p>This chart tracks the Democratic margin (positive values indicate Democratic wins, negative values indicate Republican wins) in key battleground states over time. Lines for states like Pennsylvania, Michigan, Wisconsin, Arizona, Georgia, and Nevada show how these crucial electoral college states have shifted between parties across recent elections.</p>
                     </div>
 
                     <div class="guide-subsection">
                         <h3>Demographic Regression</h3>
-                        <p>[Add description of regression analysis]</p>
+                        <p>The regression analysis displays the relationship between a selected demographic variable (x-axis) and Republican vote share (y-axis). Each point is a county, sized by population. A regression line shows the overall trend, with statistics (R² and slope) indicating the strength and direction of the relationship. Use the dropdown to explore different demographic factors. When zoomed to a specific state, the regression updates to show only that state's counties.</p>
                     </div>
                 </div>
 
                 <div class="guide-section">
                     <h2>💡 Tips & Best Practices</h2>
                     <ul>
-                        <li>[Add tip 1]</li>
-                        <li>[Add tip 2]</li>
-                        <li>[Add tip 3]</li>
-                        <li>[Add tip 4]</li>
-                        <li>[Add tip 5]</li>
+                        <li><strong>Compare Visualization Types:</strong> Switch between Color Map, Circle Map, and Shift Arrows to get different perspectives on the same election data.</li>
+                        <li><strong>Use Demographic Filters:</strong> Apply filters to test hypotheses about which demographic factors correlate with voting patterns in your region of interest.</li>
+                        <li><strong>Zoom for Detail:</strong> In state view, click on a state to zoom in and see county-level results, then use the regression chart to analyze demographic trends within that state.</li>
+                        <li><strong>Track Change Over Time:</strong> Use the year slider and shift arrows visualization together to understand which regions are becoming more or less competitive.</li>
+                        <li><strong>Switch Between Views:</strong> Use both tab view (for focused analysis of one chart at a time) and dashboard view (for quick comparisons across multiple visualizations).</li>
                     </ul>
                 </div>
 
@@ -207,36 +211,36 @@
                     
                     <div class="guide-subsection">
                         <h3>Tab View vs Dashboard View</h3>
-                        <p>[Add explanation of the two viewing modes]</p>
+                        <p><strong>Tab View</strong> displays one visualization at a time at full size, perfect for detailed analysis and presentations. Click the tabs at the top to switch between different charts. <strong>Dashboard View</strong> shows all visualizations in a grid layout, allowing you to compare multiple charts simultaneously and spot correlations across different data representations. Click any chart in dashboard view to expand it in tab view.</p>
                     </div>
 
                     <div class="guide-subsection">
                         <h3>Dark Mode</h3>
-                        <p>[Add explanation of dark mode toggle]</p>
+                        <p>Toggle dark mode using the moon/sun icon in the header. Dark mode reduces eye strain in low-light environments and provides better contrast for some visualizations. Your preference is automatically saved for future visits.</p>
                     </div>
                 </div>
 
                 <div class="guide-section">
                     <h2>📚 Data Sources</h2>
-                    <p>[Add information about where the data comes from and any relevant citations]</p>
+                    <p>Election results data comes from official county-level returns compiled by MIT Election Lab and various state election offices, covering presidential elections from 2000 to 2024. Demographic data including racial composition, education levels, and income statistics are sourced from the U.S. Census Bureau's American Community Survey 5-year estimates. Population density calculations are based on Census Bureau geographic data. All data sources are cited in the project's works cited page.</p>
                 </div>
 
                 <div class="guide-section">
                     <h2>❓ FAQ</h2>
                     
                     <div class="guide-subsection">
-                        <h3>Q: [Add common question]</h3>
-                        <p>A: [Add answer]</p>
+                        <h3>Q: Why does Alaska show the same color across all its census areas?</h3>
+                        <p>A: Alaska's election data is reported by legislative district rather than by census area/borough. Since there's no direct mapping between the 40 legislative districts and the 29 census areas shown on the map, we display statewide results uniformly across all of Alaska. This represents who won Alaska overall in each election. Other states show county-level detail because their election data matches the geographic boundaries on the map.</p>
                     </div>
 
                     <div class="guide-subsection">
-                        <h3>Q: [Add common question]</h3>
-                        <p>A: [Add answer]</p>
+                        <h3>Q: Why can't I see shift arrows for the year 2000?</h3>
+                        <p>A: The shift arrows visualization shows changes between consecutive elections. Since our dataset starts with 2000, there is no previous election to compare against, so shift arrows are only available from 2004 onward.</p>
                     </div>
 
                     <div class="guide-subsection">
-                        <h3>Q: [Add common question]</h3>
-                        <p>A: [Add answer]</p>
+                        <h3>Q: What do the circle sizes represent in different visualizations?</h3>
+                        <p>A: In the Circle Map view, circle size represents total vote count. In the Urban vs Rural scatterplot and Demographic Regression chart, circle size represents total county population. This helps prevent small counties from dominating visual interpretations.</p>
                     </div>
                 </div>
 
@@ -250,5 +254,7 @@
             <p>&copy; 2025 Polls Polls Polls</p>
         </footer>
     </div>
+    
+    <script src="dark-mode.js"></script>
 </body>
 </html>

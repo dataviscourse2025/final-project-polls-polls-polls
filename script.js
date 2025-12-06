@@ -120,8 +120,7 @@ async function init() {
     // Set up view toggle (tab vs grid)
     setupViewToggle();
     
-    // Set up dark mode toggle
-    setupDarkMode();
+    // Dark mode is handled by dark-mode.js
     const demographicValue = document.getElementById('demographic-value');
     const filterUnit = document.getElementById('filter-unit');
     
@@ -378,6 +377,29 @@ function processYearData(year) {
 function getCountyColor(fips) {
     const data = electionData[fips];
     
+    // Special handling for Alaska - use state-level data since Alaska reports by district, not census area
+    if (fips.startsWith('02')) {
+        const alaskaStateData = stateData['AK'];
+        if (!alaskaStateData) {
+            return '#ccc';
+        }
+        
+        const repVotes = alaskaStateData.republican;
+        const demVotes = alaskaStateData.democrat;
+        
+        if (repVotes > demVotes) {
+            const margin = (repVotes - demVotes) / alaskaStateData.total;
+            const intensity = Math.min(margin * 2, 1);
+            return d3.interpolateReds(0.3 + intensity * 0.6);
+        } else if (demVotes > repVotes) {
+            const margin = (demVotes - repVotes) / alaskaStateData.total;
+            const intensity = Math.min(margin * 2, 1);
+            return d3.interpolateBlues(0.3 + intensity * 0.6);
+        } else {
+            return '#9370DB';
+        }
+    }
+    
     if (!data) {
         return '#ccc'; // Gray for missing data
     }
@@ -426,12 +448,12 @@ function getStateColor(stateName) {
 }
 
 async function createUSMap() {
-    // Set up SVG dimensions
+    // Set up SVG dimensions with extra vertical space for Alaska and Florida
     const width = 960;
-    const height = 600;
+    const height = 650;
     
     const svg = d3.select("#us-map")
-        .attr("viewBox", [0, 0, width, height])
+        .attr("viewBox", [0, -25, width, height])
         .attr("width", "100%")
         .attr("height", "100%");
     
@@ -795,7 +817,7 @@ function resetZoom() {
     d3.select("#reset-zoom-btn").style("display", "none");
     
     // Reset SVG viewBox to default
-    d3.select("#us-map").attr("viewBox", "0 0 960 600");
+    d3.select("#us-map").attr("viewBox", "0 -25 960 650");
     
     // Clear info display
     d3.select("#county-info").html("<em>Hover over a county or state to see details</em>");
@@ -854,8 +876,13 @@ function drawChoroplethMap(svg, path) {
                 const countyName = d.properties.name || "Unknown County";
                 const data = electionData[fips];
                 const demo = demographicData[fips];
+                const isAlaska = fips.startsWith('02');
                 
                 let infoHTML = `<strong>County:</strong> ${countyName}<br><strong>FIPS Code:</strong> ${fips}`;
+                
+                if (isAlaska) {
+                    infoHTML += `<br><em style="font-size: 0.85em; color: #888;">Note: Alaska displays statewide results (data by legislative district, not census area)</em>`;
+                }
                 
                 if (data) {
                     const winner = data.republican > data.democrat ? 'Republican' : 'Democrat';
@@ -2895,30 +2922,13 @@ function setupGridPanelClicks() {
                 if (tabBtn) {
                     tabBtn.click();
                 }
+                
+                // Resize regression chart if switching to it
+                if (tabName === 'regression') {
+                    createRegressionChart();
+                }
             }, 50);
         };
-    });
-}
-
-// Dark Mode Setup
-function setupDarkMode() {
-    const darkModeToggle = document.getElementById('dark-mode-toggle');
-    
-    // Check for saved preference or default to light mode
-    const currentMode = localStorage.getItem('darkMode');
-    if (currentMode === 'enabled') {
-        document.body.classList.add('dark-mode');
-    }
-    
-    darkModeToggle.addEventListener('click', () => {
-        document.body.classList.toggle('dark-mode');
-        
-        // Save preference
-        if (document.body.classList.contains('dark-mode')) {
-            localStorage.setItem('darkMode', 'enabled');
-        } else {
-            localStorage.setItem('darkMode', 'disabled');
-        }
     });
 }
 
