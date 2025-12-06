@@ -6,9 +6,9 @@ This interactive visualization tool explores US presidential election data from 
 
 ## Project Links
 
-- **Project Website**: [GitHub Pages URL - To be added]
-- **Screencast Video**: [https://drive.google.com/file/d/1sRwPYP2_gjdi59s3i9Lopn8Zo2urxJGa/preview]
-- **Repository**: [https://github.com/dataviscourse2025/final-project-polls-polls-polls]
+- **Project Website**: [https://dataviscourse2025.github.io/final-project-polls-polls-polls/](https://dataviscourse2025.github.io/final-project-polls-polls-polls/)
+- **Screencast Video**: [https://drive.google.com/file/d/1sRwPYP2_gjdi59s3i9Lopn8Zo2urxJGa/preview](https://drive.google.com/file/d/1sRwPYP2_gjdi59s3i9Lopn8Zo2urxJGa/preview)
+- **Repository**: [https://github.com/dataviscourse2025/final-project-polls-polls-polls](https://github.com/dataviscourse2025/final-project-polls-polls-polls)
 
 ## Code Attribution
 
@@ -29,10 +29,11 @@ All custom implementation code is contained in the following files:
 ## Data Sources
 - **MIT Election Data and Science Lab** - County-level presidential election returns (2000-2024)
   - File: `data/countypres_2000-2024.csv`
-  - Source: https://electionlab.mit.edu/data
-- **County Complete Dataset** - Demographic and geographic data
+  - Source: https://electionlab.mit.edu/
+- **OpenIntro County Complete Dataset** - County-level demographic and geographic data
   - File: `data/county_complete.csv`
   - Includes: Population demographics (race/ethnicity), education levels, median household income
+  - Source: https://openintro.org/data/?data=county_complete
 - **TopoJSON US Atlas** - US counties and states geographic boundaries
   - Source: https://cdn.jsdelivr.net/npm/us-atlas@3/counties-albers-10m.json
 
